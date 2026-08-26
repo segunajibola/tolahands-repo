@@ -1,0 +1,76 @@
+import { Clock, Mail, MapPin, Phone } from "lucide-react";
+import { Reveal } from "@/components/ui/Reveal";
+import { Section } from "@/components/ui/Section";
+import { SectionHeading } from "@/components/ui/SectionHeading";
+import { contact, mapEmbedSrc } from "@/lib/data";
+
+export function Contact() {
+  return (
+    <Section id="contact" className="bg-[color:var(--purple-soft)]/30">
+      <SectionHeading eyebrow="Get In Touch" title="Visit or Reach Us" />
+
+      <div className="mt-14 grid gap-10 lg:grid-cols-2">
+        <Reveal>
+          <div className="flex flex-col gap-6">
+            <div className="flex items-start gap-4">
+              <MapPin className="mt-1 shrink-0 text-[color:var(--purple)]" size={20} />
+              <div>
+                <p className="font-serif text-lg text-[color:var(--purple-deep)]">Location</p>
+                <p className="font-sans text-sm text-[color:var(--ink-muted)]">{contact.address}</p>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-4">
+              <Phone className="mt-1 shrink-0 text-[color:var(--purple)]" size={20} />
+              <div>
+                <p className="font-serif text-lg text-[color:var(--purple-deep)]">Phone</p>
+                {contact.phoneNumbers.map((number) => (
+                  <a
+                    key={number}
+                    href={`tel:${number}`}
+                    className="block font-sans text-sm text-[color:var(--ink-muted)] hover:text-[color:var(--purple)]"
+                  >
+                    {number}
+                  </a>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex items-start gap-4">
+              <Mail className="mt-1 shrink-0 text-[color:var(--purple)]" size={20} />
+              <div>
+                <p className="font-serif text-lg text-[color:var(--purple-deep)]">Email</p>
+                <a
+                  href={`mailto:${contact.email}`}
+                  className="font-sans text-sm text-[color:var(--ink-muted)] hover:text-[color:var(--purple)]"
+                >
+                  {contact.email}
+                </a>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-4">
+              <Clock className="mt-1 shrink-0 text-[color:var(--purple)]" size={20} />
+              <div>
+                <p className="font-serif text-lg text-[color:var(--purple-deep)]">Opening Hours</p>
+                <p className="font-sans text-sm text-[color:var(--ink-muted)]">{contact.openingHours}</p>
+              </div>
+            </div>
+          </div>
+        </Reveal>
+
+        <Reveal delay={0.15}>
+          <div className="h-80 overflow-hidden rounded-3xl border border-[color:var(--border-soft)] lg:h-full">
+            <iframe
+              src={mapEmbedSrc}
+              title="TolaHands Events location"
+              className="h-full w-full"
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+            />
+          </div>
+        </Reveal>
+      </div>
+    </Section>
+  );
+}

@@ -1,0 +1,52 @@
+export type EventType =
+  | "Anniversary"
+  | "Wedding"
+  | "Birthday"
+  | "Corporate Event"
+  | "Burial"
+  | "Engagement"
+  | "Coronation";
+
+export type GuestSize =
+  | "50-100"
+  | "100-200"
+  | "200-300"
+  | "300-500"
+  | "500-800"
+  | "800-1000"
+  | "1000+";
+
+export type BudgetRange =
+  | "₦500k - ₦1M"
+  | "₦1M - ₦3M"
+  | "₦3M - ₦5M"
+  | "₦5M - ₦8M"
+  | "₦8M - ₦10M"
+  | "₦10M+";
+
+export interface BookingFormData {
+  name: string;
+  phone: string;
+  eventType: EventType | "";
+  eventDate: string;
+  eventTheme: string;
+  guestSize: GuestSize | "";
+  budget: BudgetRange | "";
+  additionalInfo: string;
+}
+
+export interface Service {
+  title: string;
+  description?: string;
+}
+
+export interface TeamMember {
+  name: string;
+  role: string;
+}
+
+export interface Testimonial {
+  quote: string;
+  name: string;
+  meta: string;
+}

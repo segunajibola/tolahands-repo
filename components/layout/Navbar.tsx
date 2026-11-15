@@ -23,10 +23,10 @@ export function Navbar() {
   return (
     <header
       className={cn(
-        "sticky top-0 z-30 w-full transition-colors",
+        "sticky top-0 z-30 w-full border-b bg-[color:var(--background)] transition-shadow",
         scrolled
-          ? "glass-panel border-b border-[color:var(--border-soft)]"
-          : "bg-transparent",
+          ? "border-[color:var(--border-soft)] shadow-[0_4px_20px_-8px_rgba(40,20,60,0.18)]"
+          : "border-transparent",
       )}
     >
       <Container className="flex h-20 items-center justify-between">

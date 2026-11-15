@@ -124,10 +124,19 @@ export const navLinks = [
 ];
 
 export const galleryImages = [
-  "wedding-1",
-  "wedding-2",
-  "corporate-1",
-  "birthday-1",
-  "proposal-1",
-  "intimate-1",
+  "/images/event-03.jpg",
+  "/images/event-04.png",
+  "/images/event-05.png",
+  "/images/event-06.png",
+  "/images/event-07.png",
+  "/images/event-08.png",
+  "/images/event-09.png",
+  "/images/event-10.jpg",
+  "/images/event-11.png",
+  "/images/event-12.png",
+  "/images/event-13.jpg",
+  "/images/event-14.jpg",
+  "/images/event-15.jpg",
+  "/images/event-16.jpg",
+  "/images/event-17.jpg",
 ];

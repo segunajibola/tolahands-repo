@@ -14,15 +14,15 @@ export function Gallery() {
       />
 
       <div className="mt-14 grid grid-cols-2 gap-4 sm:grid-cols-3">
-        {galleryImages.map((seed, index) => (
+        {galleryImages.map((src, index) => (
           <Reveal
-            key={seed}
+            key={src}
             delay={(index % 3) * 0.08}
             className={index % 5 === 0 ? "col-span-2 row-span-2 sm:col-span-1" : ""}
           >
             <div className="relative aspect-square overflow-hidden rounded-2xl">
               <Image
-                src={`https://picsum.photos/seed/tolahands-${seed}/600/600`}
+                src={src}
                 alt="TolaHands Events decoration"
                 fill
                 className="object-cover transition-transform duration-500 hover:scale-110"

@@ -11,7 +11,7 @@ export function About() {
         <Reveal>
           <div className="relative aspect-4/5 overflow-hidden rounded-3xl">
             <Image
-              src="https://picsum.photos/seed/tolahands-about/900/1100"
+              src="/images/event-02.png"
               alt="TolaHands Events team styling a venue"
               fill
               className="object-cover"

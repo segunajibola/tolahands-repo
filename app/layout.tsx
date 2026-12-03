@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
 import { Jost, Cormorant_Garamond } from "next/font/google";
 import "./globals.css";
-import { Navbar } from "@/components/layout/Navbar";
-import { Footer } from "@/components/layout/Footer";
-import { FloatingButtons } from "@/components/layout/FloatingButtons";
 import { business } from "@/lib/data";
+import { publicEnv } from "@/lib/env";
 
 const jost = Jost({
   variable: "--font-jost",
@@ -19,7 +17,11 @@ const cormorant = Cormorant_Garamond({
 });
 
 export const metadata: Metadata = {
-  title: `${business.name} | ${business.tagline}`,
+  metadataBase: new URL(publicEnv.siteUrl),
+  title: {
+    default: `${business.name} | ${business.tagline}`,
+    template: `%s | ${business.name}`,
+  },
   description: business.description,
 };
 
@@ -29,12 +31,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${jost.variable} ${cormorant.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col">
-        <Navbar />
-        <main className="flex-1">{children}</main>
-        <Footer />
-        <FloatingButtons />
-      </body>
+      <body className="flex min-h-full flex-col">{children}</body>
     </html>
   );
 }

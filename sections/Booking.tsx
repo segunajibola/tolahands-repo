@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { Section } from "@/components/ui/Section";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { SelectField, TextAreaField, TextField } from "@/components/ui/FormField";
-import { budgetRanges, contact, eventTypes, guestSizes, pricing } from "@/lib/data";
+import { bookingExperienceOptions, budgetRanges, contact, eventTypes, guestSizes, pricing } from "@/lib/data";
 import { waLink } from "@/lib/utils";
 import type { BookingFormData } from "@/types";
 
@@ -23,7 +23,10 @@ const initialState: BookingFormData = {
 
 type Status = "idle" | "submitting" | "success" | "error";
 
-export function Booking() {
+const DEFAULT_INTRO =
+  "Tell us about your event and the experience you have in mind, and we'll get back to you with a tailored plan. You can also reach us directly by phone or WhatsApp.";
+
+export function Booking({ intro = DEFAULT_INTRO }: { intro?: string }) {
   const [form, setForm] = useState<BookingFormData>(initialState);
   const [status, setStatus] = useState<Status>("idle");
   const [errorMessage, setErrorMessage] = useState("");
@@ -62,7 +65,7 @@ export function Booking() {
       <SectionHeading
         eyebrow="Let's Plan Together"
         title="Book Your Event"
-        description="Tell us about your event and we'll get back to you with a tailored plan. You can also reach us directly by phone or WhatsApp."
+        description={intro}
       />
 
       <div className="mt-12 grid gap-10 lg:grid-cols-5">
@@ -107,12 +110,14 @@ export function Booking() {
               />
             </div>
 
-            <TextField
+            <SelectField
               id="eventTheme"
-              label="Event Theme"
+              label="Event Experience"
+              options={bookingExperienceOptions}
+              placeholder="Choose the feel of your event (optional)"
               value={form.eventTheme}
               onChange={(e) => update("eventTheme", e.target.value)}
-              placeholder="e.g. Royal purple & gold"
+              hint="Not every event is defined by colours: choose the atmosphere you want your guests to feel."
             />
 
             <div className="grid gap-5 sm:grid-cols-2">
@@ -139,10 +144,10 @@ export function Booking() {
               label="Additional Information"
               value={form.additionalInfo}
               onChange={(e) => update("additionalInfo", e.target.value)}
-              placeholder="Tell us more about your vision..."
+              placeholder="Tell us more about your vision: the mood, the setting, any colours or details you love..."
             />
 
-            <Button type="submit" className="mt-2 self-start">
+            <Button type="submit" className="mt-2 self-start" disabled={status === "submitting"}>
               {status === "submitting" ? "Sending..." : "Submit Booking Request"}
             </Button>
 
@@ -172,14 +177,17 @@ export function Booking() {
             <div className="flex flex-col gap-3">
               <Button
                 href={waLink(contact.whatsappIntl, whatsappMessage)}
+                external
                 variant="solid"
                 className="!bg-[#25D366] hover:!bg-[#1ebe57]"
               >
                 Chat on WhatsApp
               </Button>
-              <Button href={`tel:${contact.phoneNumbers[0]}`} variant="outline">
-                Call {contact.phoneNumbers[0]}
-              </Button>
+              {contact.phoneNumbers.map((number) => (
+                <Button key={number} href={`tel:${number}`} variant="outline">
+                  Call {number}
+                </Button>
+              ))}
             </div>
 
             <div className="mt-auto rounded-2xl bg-white p-5">

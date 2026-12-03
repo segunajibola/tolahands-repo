@@ -1,4 +1,4 @@
-import type { Service, TeamMember, Testimonial, EventType, GuestSize, BudgetRange } from "@/types";
+import type { Service, TeamMember, Testimonial, EventType, GuestSize, BudgetRange, EventExperience } from "@/types";
 
 export const business = {
   name: "TolaHands Events",
@@ -13,11 +13,15 @@ export const business = {
 export const contact = {
   location: "Lagos",
   address: "37, Okelola Street, Afromedia, Ojo, Lagos.",
-  phoneNumbers: ["08128530694", "08124235237"],
+  phoneNumbers: ["08128530694", "08124235237", "07070311678"],
   whatsappNumber: "08128530694",
   whatsappIntl: "2348128530694",
   email: "afonjaomotolani2018@gmail.com",
   openingHours: "Sunday – Saturday, 9:00 AM – 7:00 PM",
+};
+
+export const socials = {
+  tiktok: { label: "TikTok", handle: "@tola_hands", url: "https://www.tiktok.com/@tola_hands" },
 };
 
 export const mapEmbedSrc = `https://www.google.com/maps?q=${encodeURIComponent(
@@ -51,30 +55,70 @@ export const pricing = {
     "A 50% deposit secures your date, with the balance due before execution of the job.",
 };
 
+/**
+ * Built-in testimonials, shown only until Supabase is configured. Once it is,
+ * the same four reviews live in the database (seeded by the migration) and
+ * new ones arrive through /submit-review.
+ */
 export const testimonials: Testimonial[] = [
   {
+    id: "seed-mabel",
     quote:
       "Thanks for giving me the best decor on my wedding whilst working with my budget. You and your team over delivered on my wedding decoration. I'm short of words. ❤️❤️❤️",
     name: "Mabel",
-    meta: "Bride, 2026",
+    eventType: "Wedding",
+    year: 2026,
   },
+  { id: "seed-phirstlaidi", quote: "Exceptional brand.", name: "Phirstlaidi", year: 2025 },
   {
-    quote:
-      "Hi Tolani, your team did a good job on the budget. Unfortunately we delayed them for backdrop.",
+    id: "seed-hezekiah",
+    quote: "Hi Tolani, your team did a good job on the budget. Unfortunately we delayed them for backdrop.",
     name: "Hezekiah Tiamiyu",
-    meta: "2024",
+    year: 2024,
   },
   {
-    quote:
-      "Hi Tolani, good morning. Thank you very much, the decoration was amazing and the event was a success.",
+    id: "seed-ashapraiz",
+    quote: "Hi Tolani, good morning. Thank you very much, the decoration was amazing and the event was a success.",
     name: "Ashapraiz",
-    meta: "2024",
+    year: 2024,
+  },
+];
+
+/**
+ * Event experiences: how a celebration should feel, not just its colours.
+ * Shown on /services and offered in the booking form.
+ */
+export const eventExperiences: EventExperience[] = [
+  {
+    name: "Timeless Luxury",
+    description:
+      "Opulent florals, rich textures and soft candlelight. A grand, enduring elegance that feels as refined in photographs years from now as it does on the day.",
   },
   {
-    quote: "Exceptional brand.",
-    name: "Phirstlaidi",
-    meta: "2025",
+    name: "Modern Elegance",
+    description:
+      "Clean lines, sculptural pieces and considered lighting. Polished and current, with every detail placed with intent.",
   },
+  {
+    name: "Intimate Celebrations",
+    description:
+      "Warm, close and personal settings for smaller gatherings, where every guest feels part of the moment.",
+  },
+  {
+    name: "Classic Romance",
+    description:
+      "Lush blooms, flowing drapery and a gentle glow, designed for love stories, proposals and anniversaries.",
+  },
+  {
+    name: "Contemporary Minimalism",
+    description:
+      "Space, restraint and a few striking statements. Calm, airy atmospheres that let the occasion speak.",
+  },
+];
+
+export const bookingExperienceOptions = [
+  ...eventExperiences.map((experience) => experience.name),
+  "Something else / help me decide",
 ];
 
 export const eventTypes: EventType[] = [
@@ -85,6 +129,21 @@ export const eventTypes: EventType[] = [
   "Burial",
   "Engagement",
   "Coronation",
+];
+
+/** Choices for “Event type or service received” on /submit-review. */
+export const reviewEventTypes = [
+  "Wedding",
+  "Engagement",
+  "Proposal",
+  "Birthday",
+  "Anniversary",
+  "Corporate Event",
+  "Intimate Event",
+  "Coronation",
+  "Burial",
+  "Venue Sourcing",
+  "Other",
 ];
 
 export const guestSizes: GuestSize[] = [
@@ -114,15 +173,18 @@ export const targetAudience = [
 ];
 
 export const navLinks = [
-  { label: "About", href: "#about" },
-  { label: "Services", href: "#services" },
-  { label: "Gallery", href: "#gallery" },
-  { label: "Team", href: "#team" },
-  { label: "Testimonials", href: "#testimonials" },
-  { label: "Book Now", href: "#booking" },
-  { label: "Contact", href: "#contact" },
+  { label: "Home", href: "/" },
+  { label: "About", href: "/about" },
+  { label: "Services", href: "/services" },
+  { label: "Gallery", href: "/gallery" },
+  { label: "Testimonials", href: "/testimonials" },
+  { label: "Contact", href: "/contact" },
 ];
 
+export const bookingHref = "/contact#booking";
+export const reviewHref = "/submit-review";
+
+/** Built-in gallery, shown until images are published from the admin dashboard. */
 export const galleryImages = [
   "/images/event-03.jpg",
   "/images/event-04.png",

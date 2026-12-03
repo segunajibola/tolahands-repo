@@ -3,9 +3,9 @@
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/Button";
-import { business } from "@/lib/data";
+import { bookingHref, business } from "@/lib/data";
 
-export function Hero() {
+export function Hero({ intro = business.description }: { intro?: string }) {
   return (
     <section className="relative flex min-h-[92svh] w-full items-center justify-center overflow-hidden">
       <div className="absolute inset-0">
@@ -56,7 +56,7 @@ export function Hero() {
           transition={{ duration: 0.8, delay: 0.3 }}
           className="max-w-xl font-sans text-base text-white/85 sm:text-lg"
         >
-          {business.description}
+          {intro}
         </motion.p>
 
         <motion.div
@@ -65,8 +65,8 @@ export function Hero() {
           transition={{ duration: 0.8, delay: 0.45 }}
           className="mt-4 flex flex-col gap-4 sm:flex-row"
         >
-          <Button href="#booking">Book Your Event</Button>
-          <Button variant="outline-light" href="#gallery">
+          <Button href={bookingHref}>Book Your Event</Button>
+          <Button variant="outline-light" href="/gallery">
             View Our Work
           </Button>
         </motion.div>

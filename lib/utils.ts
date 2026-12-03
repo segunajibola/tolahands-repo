@@ -18,3 +18,8 @@ export function digitsOnly(value: string) {
 export function waLink(intlNumber: string, message: string) {
   return `https://wa.me/${intlNumber}?text=${encodeURIComponent(message)}`;
 }
+
+/** True when `href` is the current page (or a page under it). */
+export function isActivePath(pathname: string, href: string) {
+  return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
+}

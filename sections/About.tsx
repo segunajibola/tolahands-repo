@@ -1,23 +1,31 @@
-import Image from "next/image";
+import { ArrowRight } from "lucide-react";
+import { ClickableImage } from "@/components/gallery/ClickableImage";
+import { Button } from "@/components/ui/Button";
 import { Reveal } from "@/components/ui/Reveal";
 import { Section } from "@/components/ui/Section";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { business, targetAudience } from "@/lib/data";
 
-export function About() {
+export function About({
+  story = business.description,
+  storyMore = business.descriptionExtended,
+  teaser = false,
+}: {
+  story?: string;
+  storyMore?: string;
+  /** Homepage version: links through to the full About page. */
+  teaser?: boolean;
+}) {
   return (
     <Section id="about">
       <div className="grid items-center gap-12 lg:grid-cols-2">
         <Reveal>
-          <div className="relative aspect-4/5 overflow-hidden rounded-3xl">
-            <Image
-              src="/images/event-02.png"
-              alt="TolaHands Events team styling a venue"
-              fill
-              className="object-cover"
-              sizes="(min-width: 1024px) 40vw, 90vw"
-            />
-          </div>
+          <ClickableImage
+            src="/images/event-02.png"
+            alt="TolaHands Events team styling a venue"
+            sizes="(min-width: 1024px) 40vw, 90vw"
+            className="aspect-4/5 w-full rounded-3xl"
+          />
         </Reveal>
 
         <Reveal delay={0.1}>
@@ -27,11 +35,11 @@ export function About() {
             title="Imagination meets reality"
             className="items-start text-left"
           />
-          <p className="mt-6 font-sans text-base leading-relaxed text-[color:var(--ink-muted)] sm:text-lg">
-            {business.description}
+          <p className="mt-6 whitespace-pre-line font-sans text-base leading-relaxed text-[color:var(--ink-muted)] sm:text-lg">
+            {story}
           </p>
-          <p className="mt-4 font-sans text-base leading-relaxed text-[color:var(--ink-muted)] sm:text-lg">
-            {business.descriptionExtended}
+          <p className="mt-4 whitespace-pre-line font-sans text-base leading-relaxed text-[color:var(--ink-muted)] sm:text-lg">
+            {storyMore}
           </p>
 
           <div className="mt-8 flex flex-wrap gap-2">
@@ -44,6 +52,12 @@ export function About() {
               </span>
             ))}
           </div>
+
+          {teaser && (
+            <Button href="/about" variant="outline" className="mt-8">
+              More about us <ArrowRight size={16} />
+            </Button>
+          )}
         </Reveal>
       </div>
     </Section>

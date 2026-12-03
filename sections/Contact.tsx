@@ -2,7 +2,9 @@ import { Clock, Mail, MapPin, Phone } from "lucide-react";
 import { Reveal } from "@/components/ui/Reveal";
 import { Section } from "@/components/ui/Section";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { contact, mapEmbedSrc } from "@/lib/data";
+import { TikTokIcon } from "@/components/icons/TikTokIcon";
+import { SocialLinks } from "@/components/layout/SocialLinks";
+import { contact, mapEmbedSrc, socials } from "@/lib/data";
 
 export function Contact() {
   return (
@@ -54,6 +56,22 @@ export function Contact() {
               <div>
                 <p className="font-serif text-lg text-[color:var(--purple-deep)]">Opening Hours</p>
                 <p className="font-sans text-sm text-[color:var(--ink-muted)]">{contact.openingHours}</p>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-4">
+              <TikTokIcon className="mt-1 shrink-0 text-[color:var(--purple)]" size={20} />
+              <div>
+                <p className="font-serif text-lg text-[color:var(--purple-deep)]">Follow Us</p>
+                <a
+                  href={socials.tiktok.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-sans text-sm text-[color:var(--ink-muted)] hover:text-[color:var(--purple)]"
+                >
+                  TikTok {socials.tiktok.handle}
+                </a>
+                <SocialLinks className="mt-3" />
               </div>
             </div>
           </div>

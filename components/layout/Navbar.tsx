@@ -1,15 +1,19 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Menu } from "lucide-react";
 import { Logo } from "@/components/layout/Logo";
 import { MobileDrawer } from "@/components/layout/MobileDrawer";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
-import { navLinks } from "@/lib/data";
-import { cn } from "@/lib/utils";
+import { bookingHref, navLinks } from "@/lib/data";
+import { cn, isActivePath } from "@/lib/utils";
+
 
 export function Navbar() {
+  const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
 
@@ -32,21 +36,31 @@ export function Navbar() {
       <Container className="flex h-20 items-center justify-between">
         <Logo />
 
-        <nav className="hidden items-center gap-7 lg:flex">
-          {navLinks.slice(0, -1).map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
-              className="font-sans text-sm text-[color:var(--ink)] transition-colors hover:text-[color:var(--purple)]"
-            >
-              {link.label}
-            </a>
-          ))}
+        <nav aria-label="Main" className="hidden items-center gap-7 lg:flex">
+          {navLinks
+            .filter((link) => link.href !== "/")
+            .map((link) => {
+              const active = isActivePath(pathname, link.href);
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "relative font-sans text-sm transition-colors hover:text-[color:var(--purple)]",
+                    active ? "text-[color:var(--purple)]" : "text-[color:var(--ink)]",
+                    active && "after:absolute after:-bottom-1.5 after:left-0 after:h-px after:w-full after:bg-[color:var(--gold)]",
+                  )}
+                >
+                  {link.label}
+                </Link>
+              );
+            })}
         </nav>
 
         <div className="hidden lg:block">
-          <Button href="#contact" variant="solid" className="!py-2.5">
-            Contact
+          <Button href={bookingHref} variant="solid" className="!py-2.5">
+            Book Now
           </Button>
         </div>
 
@@ -54,13 +68,14 @@ export function Navbar() {
           type="button"
           onClick={() => setDrawerOpen(true)}
           aria-label="Open menu"
+          aria-expanded={drawerOpen}
           className="text-[color:var(--purple-deep)] lg:hidden"
         >
           <Menu size={26} />
         </button>
       </Container>
 
-      <MobileDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} />
+      <MobileDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} pathname={pathname} />
     </header>
   );
 }

@@ -6,16 +6,26 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "typecheck": "next typegen && tsc --noEmit",
+    "db:push": "supabase db push",
+    "db:types": "supabase gen types --lang=typescript --schema public --linked > types/database.ts",
+    "admin:create": "node --env-file=.env.local scripts/create-admin.mts",
+    "gallery:import": "node --env-file=.env.local scripts/import-gallery.mts",
+    "test:security": "node --env-file=.env.local scripts/test-security.mts"
   },
   "dependencies": {
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.0",
     "clsx": "^2.1.1",
     "framer-motion": "^13.1.1",
     "lucide-react": "^1.34.0",
     "next": "16.3.3",
     "react": "19.2.8",
     "react-dom": "19.2.8",
-    "resend": "^6.24.0"
+    "resend": "^6.24.0",
+    "server-only": "^0.0.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
@@ -24,6 +34,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.3.3",
+    "supabase": "^3.4.0",
     "tailwindcss": "^4",
     "typescript": "^5"
   }

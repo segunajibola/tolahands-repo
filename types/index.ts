@@ -46,7 +46,26 @@ export interface TeamMember {
 }
 
 export interface Testimonial {
+  id: string;
   quote: string;
   name: string;
-  meta: string;
+  eventType?: string | null;
+  year: number;
+  rating?: number | null;
+  photoUrl?: string | null;
+}
+
+export interface EventExperience {
+  name: string;
+  description: string;
+}
+
+export interface GalleryItem {
+  id: string;
+  src: string;
+  title?: string | null;
+  caption?: string | null;
+  category?: string | null;
+  width?: number | null;
+  height?: number | null;
 }

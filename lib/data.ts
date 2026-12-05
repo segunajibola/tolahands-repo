@@ -13,7 +13,7 @@ export const business = {
 export const contact = {
   location: "Lagos",
   address: "37, Okelola Street, Afromedia, Ojo, Lagos.",
-  phoneNumbers: ["08128530694", "08124235237", "07070311678"],
+  phoneNumbers: ["08128530694", "07035743844", "07070311678"],
   whatsappNumber: "08128530694",
   whatsappIntl: "2348128530694",
   email: "afonjaomotolani2018@gmail.com",
@@ -57,7 +57,7 @@ export const pricing = {
 
 /**
  * Built-in testimonials, shown only until Supabase is configured. Once it is,
- * the same four reviews live in the database (seeded by the migration) and
+ * the same reviews live in the database (seeded by the migration) and
  * new ones arrive through /submit-review.
  */
 export const testimonials: Testimonial[] = [
@@ -71,15 +71,48 @@ export const testimonials: Testimonial[] = [
   },
   { id: "seed-phirstlaidi", quote: "Exceptional brand.", name: "Phirstlaidi", year: 2025 },
   {
+    id: "seed-adedolapo",
+    quote:
+      "I was mesmerized.\nI wish i was there to admire the beautiful skill in person.\nIn fact any ceremony there will be, successful even if enemies doesn't want.",
+    name: "Adedolapo",
+    eventType: "Attendee, Jovib",
+    year: 2025,
+  },
+  {
+    id: "seed-joelle",
+    quote:
+      "Thank you so much. Hope you all got home in good time.Looking forward to working with you soonest.My regards to everyone.",
+    name: "Joelle Foods and Events",
+    eventType: "Event Planner, Jovib",
+    year: 2025,
+  },
+  {
+    id: "seed-asha-praiz",
+    quote: "Hi, Tolani good morning\nThank you very much the decoration was amazing and the program was a success.",
+    name: "Asha Praiz",
+    eventType: "Chairperson, Planning Committee: Commonwealth Day",
+    year: 2025,
+  },
+  {
     id: "seed-hezekiah",
-    quote: "Hi Tolani, your team did a good job on the budget. Unfortunately we delayed them for backdrop.",
-    name: "Hezekiah Tiamiyu",
+    quote: "Your team did a good job on the budget. Unfortunately we delayed them for the backdrop.",
+    name: "Hezekiah",
+    eventType: "Ode",
+    year: 2025,
+  },
+  {
+    id: "seed-ode-2024",
+    quote:
+      "Keep up the good work. It's nice,exact choice of color. Good customer relations most importantly. We stressed the team a little because we were trying to improvise for projector screen and they didn't complain.\nKudos to them.",
+    name: "Anonymous",
+    eventType: "Ode",
     year: 2024,
   },
   {
-    id: "seed-ashapraiz",
-    quote: "Hi Tolani, good morning. Thank you very much, the decoration was amazing and the event was a success.",
-    name: "Ashapraiz",
+    id: "seed-moses",
+    quote:
+      "Working with Tolani, one quickly sees her dynamic energy, creativity and quest to achieve success.\nThe decoration was classic and top-notch and at such it added more beauty and spice to the occasion. Your proficiency in decoration are really amazing.\nI am satisfied with your job and i sincerely appreciate your efforts.\nLadies and gentlemen, I have no reservations in passing a recommendation and review.\nWith Love 💚",
+    name: "Moses, Adekunle Sejiro (M.A.S)",
     year: 2024,
   },
 ];

@@ -174,12 +174,17 @@ create policy "reviews: admin delete" on public.reviews
 -- Existing testimonials from the site, kept word for word and approved.
 -- They are inserted by the migration role (not an admin session), so the
 -- trigger makes them 'pending'; approve them straight after. The table is
--- brand new, so these four are the only rows.
+-- brand new, so these are the only rows. created_at keeps their order
+-- within each year (newest first).
 insert into public.reviews (full_name, event_type, body, event_year, created_at) values
   ('Mabel', 'Wedding', 'Thanks for giving me the best decor on my wedding whilst working with my budget. You and your team over delivered on my wedding decoration. I''m short of words. ❤️❤️❤️', 2026, '2026-01-01'),
-  ('Phirstlaidi', null, 'Exceptional brand.', 2025, '2025-01-01'),
-  ('Hezekiah Tiamiyu', null, 'Hi Tolani, your team did a good job on the budget. Unfortunately we delayed them for backdrop.', 2024, '2024-01-02'),
-  ('Ashapraiz', null, 'Hi Tolani, good morning. Thank you very much, the decoration was amazing and the event was a success.', 2024, '2024-01-01');
+  ('Phirstlaidi', null, 'Exceptional brand.', 2025, '2025-01-06'),
+  ('Adedolapo', 'Attendee, Jovib', E'I was mesmerized.\nI wish i was there to admire the beautiful skill in person.\nIn fact any ceremony there will be, successful even if enemies doesn''t want.', 2025, '2025-01-05'),
+  ('Joelle Foods and Events', 'Event Planner, Jovib', 'Thank you so much. Hope you all got home in good time.Looking forward to working with you soonest.My regards to everyone.', 2025, '2025-01-04'),
+  ('Asha Praiz', 'Chairperson, Planning Committee: Commonwealth Day', E'Hi, Tolani good morning\nThank you very much the decoration was amazing and the program was a success.', 2025, '2025-01-03'),
+  ('Hezekiah', 'Ode', 'Your team did a good job on the budget. Unfortunately we delayed them for the backdrop.', 2025, '2025-01-02'),
+  ('Anonymous', 'Ode', E'Keep up the good work. It''s nice,exact choice of color. Good customer relations most importantly. We stressed the team a little because we were trying to improvise for projector screen and they didn''t complain.\nKudos to them.', 2024, '2024-01-02'),
+  ('Moses, Adekunle Sejiro (M.A.S)', null, E'Working with Tolani, one quickly sees her dynamic energy, creativity and quest to achieve success.\nThe decoration was classic and top-notch and at such it added more beauty and spice to the occasion. Your proficiency in decoration are really amazing.\nI am satisfied with your job and i sincerely appreciate your efforts.\nLadies and gentlemen, I have no reservations in passing a recommendation and review.\nWith Love 💚', 2024, '2024-01-01');
 
 update public.reviews set status = 'approved';
 

@@ -1,4 +1,12 @@
-import type { Service, TeamMember, Testimonial, EventType, GuestSize, BudgetRange, EventExperience } from "@/types";
+import type {
+  Service,
+  TeamMember,
+  Testimonial,
+  EventType,
+  GuestSize,
+  BudgetRange,
+  EventExperience,
+} from "@/types";
 
 export const business = {
   name: "TolaHands Events",
@@ -21,7 +29,11 @@ export const contact = {
 };
 
 export const socials = {
-  tiktok: { label: "TikTok", handle: "@tola_hands", url: "https://www.tiktok.com/@tola_hands" },
+  tiktok: {
+    label: "TikTok",
+    handle: "@tola_hands",
+    url: "https://www.tiktok.com/@tola_hands",
+  },
 };
 
 export const mapEmbedSrc = `https://www.google.com/maps?q=${encodeURIComponent(
@@ -69,11 +81,16 @@ export const testimonials: Testimonial[] = [
     eventType: "Wedding",
     year: 2026,
   },
-  { id: "seed-phirstlaidi", quote: "Exceptional brand.", name: "Phirstlaidi", year: 2025 },
+  {
+    id: "seed-phirstlaidi",
+    quote: "Exceptional brand.",
+    name: "Phirstlaidi",
+    year: 2025,
+  },
   {
     id: "seed-adedolapo",
     quote:
-      "I was mesmerized.\nI wish i was there to admire the beautiful skill in person.\nIn fact any ceremony there will be, successful even if enemies doesn't want.",
+      "I was mesmerized.\nI wish I was there to admire the beautiful skill in person.\nIn fact any ceremony there will be, successful even if enemies doesn't want.",
     name: "Adedolapo",
     eventType: "Attendee, Jovib",
     year: 2025,
@@ -88,14 +105,16 @@ export const testimonials: Testimonial[] = [
   },
   {
     id: "seed-asha-praiz",
-    quote: "Hi, Tolani good morning\nThank you very much the decoration was amazing and the program was a success.",
+    quote:
+      "Hi, Tolani good morning\nThank you very much the decoration was amazing and the program was a success.",
     name: "Asha Praiz",
     eventType: "Chairperson, Planning Committee: Commonwealth Day",
     year: 2025,
   },
   {
     id: "seed-hezekiah",
-    quote: "Your team did a good job on the budget. Unfortunately we delayed them for the backdrop.",
+    quote:
+      "Your team did a good job on the budget. Unfortunately we delayed them for the backdrop.",
     name: "Hezekiah",
     eventType: "Ode",
     year: 2025,
@@ -111,7 +130,7 @@ export const testimonials: Testimonial[] = [
   {
     id: "seed-moses",
     quote:
-      "Working with Tolani, one quickly sees her dynamic energy, creativity and quest to achieve success.\nThe decoration was classic and top-notch and at such it added more beauty and spice to the occasion. Your proficiency in decoration are really amazing.\nI am satisfied with your job and i sincerely appreciate your efforts.\nLadies and gentlemen, I have no reservations in passing a recommendation and review.\nWith Love 💚",
+      "Working with Tolani, one quickly sees her dynamic energy, creativity and quest to achieve success.\nThe decoration was classic and top-notch and at such it added more beauty and spice to the occasion. Your proficiency in decoration are really amazing.\nI am satisfied with your job and I sincerely appreciate your efforts.\nLadies and gentlemen, I have no reservations in passing a recommendation and review.\nWith Love 💚",
     name: "Moses, Adekunle Sejiro (M.A.S)",
     year: 2024,
   },

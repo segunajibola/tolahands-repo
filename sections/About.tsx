@@ -5,6 +5,7 @@ import { Reveal } from "@/components/ui/Reveal";
 import { Section } from "@/components/ui/Section";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { business, targetAudience } from "@/lib/data";
+import { blurFor } from "@/lib/image-placeholders";
 
 export function About({
   story = business.description,
@@ -21,7 +22,8 @@ export function About({
       <div className="grid items-center gap-12 lg:grid-cols-2">
         <Reveal>
           <ClickableImage
-            src="/images/event-02.png"
+            src="/images/event-02.jpg"
+            blurDataURL={blurFor("/images/event-02.jpg")}
             alt="TolaHands Events team styling a venue"
             sizes="(min-width: 1024px) 40vw, 90vw"
             className="aspect-4/5 w-full rounded-3xl"

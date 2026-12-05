@@ -50,7 +50,7 @@ Security: every admin page and action checks the signed-in user on the server (`
 
 ## Content
 
-Business details, services, team, contact numbers and the built-in fallback content live in [lib/data.ts](lib/data.ts). Text editable from the admin is listed in [lib/content-fields.ts](lib/content-fields.ts). The hero and About photos are `public/images/event-01.png` and `event-02.png`.
+Business details, services, team, contact numbers and the built-in fallback content live in [lib/data.ts](lib/data.ts). Text editable from the admin is listed in [lib/content-fields.ts](lib/content-fields.ts). The hero and About photos are `public/images/event-01.jpg` and `event-02.jpg`; the hero video is `public/videos/hero.mp4`.
 
 ## Deploy on Vercel
 

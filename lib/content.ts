@@ -10,6 +10,7 @@ import { cache } from "react";
 import { defaultContent, isContentKey, type SiteContent } from "@/lib/content-fields";
 import { galleryImages, testimonials as builtInTestimonials } from "@/lib/data";
 import { publicEnv } from "@/lib/env";
+import { imagePlaceholders } from "@/lib/image-placeholders";
 import { BUCKETS, storageUrl } from "@/lib/storage";
 import { createPublicClient } from "@/lib/supabase/public";
 import type { GalleryItem, Testimonial } from "@/types";
@@ -23,6 +24,9 @@ const builtInGallery: GalleryItem[] = galleryImages.map((src, index) => ({
   title: null,
   caption: null,
   category: null,
+  width: imagePlaceholders[src]?.width ?? null,
+  height: imagePlaceholders[src]?.height ?? null,
+  blurDataURL: imagePlaceholders[src]?.blur ?? null,
 }));
 
 export const getSiteContent = cache(async (): Promise<SiteContent> => {

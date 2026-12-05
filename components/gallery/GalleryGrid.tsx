@@ -75,6 +75,7 @@ export function GalleryGrid({
                 src={image.src}
                 alt={image.title || image.caption || "TolaHands Events decoration"}
                 fill
+                {...(image.blurDataURL ? { placeholder: "blur" as const, blurDataURL: image.blurDataURL } : {})}
                 className="object-cover transition-transform duration-500 group-hover:scale-105"
                 sizes="(min-width: 1152px) 370px, (min-width: 640px) 33vw, 50vw"
               />

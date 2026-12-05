@@ -12,12 +12,14 @@ export function ClickableImage({
   sizes,
   className,
   imageClassName,
+  blurDataURL,
 }: {
   src: string;
   alt: string;
   sizes: string;
   className?: string;
   imageClassName?: string;
+  blurDataURL?: string;
 }) {
   const [open, setOpen] = useState(false);
   return (
@@ -31,7 +33,7 @@ export function ClickableImage({
           className,
         )}
       >
-        <Image src={src} alt={alt} fill sizes={sizes} className={cn("object-cover transition-transform duration-500 group-hover:scale-105", imageClassName)} />
+        <Image src={src} alt={alt} fill sizes={sizes} {...(blurDataURL ? { placeholder: "blur" as const, blurDataURL } : {})} className={cn("object-cover transition-transform duration-500 group-hover:scale-105", imageClassName)} />
       </button>
       <Lightbox
         images={[{ id: src, src, caption: null, title: null }]}

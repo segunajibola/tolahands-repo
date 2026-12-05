@@ -68,4 +68,6 @@ export interface GalleryItem {
   category?: string | null;
   width?: number | null;
   height?: number | null;
+  /** Tiny blurred preview shown while the photo loads. */
+  blurDataURL?: string | null;
 }

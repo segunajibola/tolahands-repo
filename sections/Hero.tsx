@@ -3,31 +3,27 @@
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/Button";
+import { HeroVideo } from "@/components/layout/HeroVideo";
 import { bookingHref, business } from "@/lib/data";
+import { blurFor } from "@/lib/image-placeholders";
+
+const HERO_IMAGE = "/images/event-01.jpg";
 
 export function Hero({ intro = business.description }: { intro?: string }) {
   return (
     <section className="relative flex min-h-[92svh] w-full items-center justify-center overflow-hidden">
       <div className="absolute inset-0">
         <Image
-          src="/images/event-01.png"
+          src={HERO_IMAGE}
           alt="Elegant event decoration by TolaHands Events"
           fill
           priority
+          placeholder="blur"
+          blurDataURL={blurFor(HERO_IMAGE)}
           className="object-cover"
           sizes="100vw"
         />
-        <video
-          className="absolute inset-0 h-full w-full object-cover"
-          src="/videos/hero.mov"
-          poster="/images/event-01.png"
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="metadata"
-          aria-hidden="true"
-        />
+        <HeroVideo src="/videos/hero.mp4" poster="/videos/hero-poster.jpg" />
         <div className="absolute inset-0 bg-gradient-to-b from-[color:var(--purple-deep)]/80 via-[color:var(--purple-deep)]/55 to-[color:var(--purple-deep)]/85" />
       </div>
 

@@ -20,6 +20,7 @@ const initialState: BookingFormData = {
   guestSize: "",
   budget: "",
   additionalInfo: "",
+  offersOptIn: false,
 };
 
 type Status = "idle" | "submitting" | "success" | "error";

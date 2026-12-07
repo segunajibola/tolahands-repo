@@ -1,9 +1,11 @@
 /**
  * Service-role Supabase client: BYPASSES Row Level Security.
  *
- * Server-only. Used in exactly one place: /api/reviews, to store a validated
- * customer review (always as 'pending') and its optional photo. Admin pages
- * do NOT use it; they act through the admin's own session.
+ * Server-only. Used only by trusted server code that has already validated
+ * its input: /api/reviews (always stored as 'pending'), /api/booking, the
+ * booking WhatsApp alert, and the WhatsApp webhook (delivery statuses and
+ * offer opt-outs). Admin pages do NOT use it; they act through the admin's
+ * own session.
  */
 import "server-only";
 import { createClient } from "@supabase/supabase-js";

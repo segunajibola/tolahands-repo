@@ -75,6 +75,47 @@ export type BookingRow = {
   additional_info: string | null;
   status: BookingStatus;
   admin_notes: string | null;
+  marketing_opt_in: boolean;
+  thanked_at: string | null;
+  anniversary_sent_year: number | null;
+  alert_sent_at: string | null;
+  alert_error: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type MarketingContactRow = {
+  id: string;
+  phone: string;
+  name: string | null;
+  source: "booking" | "manual";
+  opted_out_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type CampaignStatus = "sending" | "sent" | "failed";
+export type CampaignRow = {
+  id: string;
+  name: string;
+  template_name: string;
+  template_language: string;
+  status: CampaignStatus;
+  recipient_count: number;
+  created_by: string | null;
+  created_at: string;
+  completed_at: string | null;
+};
+
+export type CampaignMessageStatus = "accepted" | "sent" | "delivered" | "read" | "failed";
+export type CampaignMessageRow = {
+  id: string;
+  campaign_id: string;
+  contact_id: string | null;
+  phone: string;
+  wa_message_id: string | null;
+  status: CampaignMessageStatus;
+  error: string | null;
   created_at: string;
   updated_at: string;
 };
@@ -117,6 +158,21 @@ export type Database = {
       site_content: Table<SiteContentRow, "key" | "value">;
       bookings: Table<BookingRow, "name" | "phone" | "event_type" | "event_date">;
       services: Table<ServiceRow, "title">;
+      marketing_contacts: Table<MarketingContactRow, "phone">;
+      campaigns: Table<CampaignRow, "name" | "template_name" | "template_language">;
+      campaign_messages: Table<
+        CampaignMessageRow,
+        "campaign_id" | "phone" | "status",
+        [
+          {
+            foreignKeyName: "campaign_messages_campaign_id_fkey";
+            columns: ["campaign_id"];
+            isOneToOne: false;
+            referencedRelation: "campaigns";
+            referencedColumns: ["id"];
+          },
+        ]
+      >;
     };
     Views: { [_ in never]: never };
     Functions: {

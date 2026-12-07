@@ -33,6 +33,8 @@ export interface BookingFormData {
   guestSize: GuestSize | "";
   budget: BudgetRange | "";
   additionalInfo: string;
+  /** Customer agreed to receive occasional offers on WhatsApp. */
+  offersOptIn: boolean;
 }
 
 export interface Service {

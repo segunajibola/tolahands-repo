@@ -2,18 +2,23 @@
  * POST /api/booking — booking requests from the form on /contact.
  *
  * Validates and cleans the fields, then saves the request to the `bookings`
- * table, where the team sees it under Admin → Bookings.
+ * table, where the team sees it under Admin → Bookings. After responding, it
+ * sends the team a WhatsApp alert (if WhatsApp is set up) and, when the
+ * customer ticked the offers box, adds them to the WhatsApp offers list.
  */
+import { after } from "next/server";
 import { publicEnv } from "@/lib/env";
 import { clientIp, rateLimited } from "@/lib/rate-limit";
 import { createServiceClient } from "@/lib/supabase/admin";
+import { toWhatsAppNumber } from "@/lib/utils";
 import { bookingSchema, cleanText, type BookingInput } from "@/lib/validation";
+import { sendBookingAlert } from "@/lib/whatsapp";
 
 const FIELDS = ["name", "phone", "eventType", "eventDate", "eventTheme", "guestSize", "budget", "additionalInfo"] as const;
 
-async function saveBooking(data: BookingInput) {
-  if (!publicEnv.hasSupabase || !process.env.SUPABASE_SERVICE_ROLE_KEY) return false;
-  const { error } = await createServiceClient()
+async function saveBooking(data: BookingInput, offersOptIn: boolean) {
+  if (!publicEnv.hasSupabase || !process.env.SUPABASE_SERVICE_ROLE_KEY) return null;
+  const { data: row, error } = await createServiceClient()
     .from("bookings")
     .insert({
       name: data.name,
@@ -24,12 +29,25 @@ async function saveBooking(data: BookingInput) {
       guest_size: data.guestSize || null,
       budget: data.budget || null,
       additional_info: data.additionalInfo || null,
-    });
+      marketing_opt_in: offersOptIn,
+    })
+    .select("id")
+    .single();
   if (error) {
     console.error("[booking] save failed:", error.message);
-    return false;
+    return null;
   }
-  return true;
+  return row.id;
+}
+
+/** Adds (or re-subscribes) the customer to the offers list. They ticked the box, so this is consent. */
+async function subscribeToOffers(name: string, phone: string) {
+  const intl = toWhatsAppNumber(phone);
+  if (!/^[1-9]\d{9,14}$/.test(intl)) return;
+  const { error } = await createServiceClient()
+    .from("marketing_contacts")
+    .upsert({ phone: intl, name, source: "booking", opted_out_at: null }, { onConflict: "phone" });
+  if (error) console.error("[booking] couldn't add offers contact:", error.message);
 }
 
 export async function POST(request: Request) {
@@ -57,7 +75,24 @@ export async function POST(request: Request) {
     return Response.json({ error: Object.values(fieldErrors)[0] ?? "Please fill in all required fields.", fieldErrors }, { status: 400 });
   }
 
-  if (await saveBooking(parsed.data)) return Response.json({ ok: true });
+  const offersOptIn = raw?.offersOptIn === true;
+  const id = await saveBooking(parsed.data, offersOptIn);
+  if (id) {
+    const booking = parsed.data;
+    after(async () => {
+      if (offersOptIn) await subscribeToOffers(booking.name, booking.phone);
+      await sendBookingAlert({
+        id,
+        name: booking.name,
+        phone: booking.phone,
+        eventType: booking.eventType,
+        eventDate: booking.eventDate,
+        guestSize: booking.guestSize,
+        budget: booking.budget,
+      });
+    });
+    return Response.json({ ok: true });
+  }
 
   return Response.json(
     { error: "We couldn't send your booking request just now. Please contact us directly via WhatsApp or phone." },

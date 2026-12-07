@@ -7,7 +7,10 @@ import "server-only";
 import { BUCKETS, storageUrl } from "@/lib/storage";
 import { createClient } from "@/lib/supabase/server";
 import { settingsFromRows, type BusinessSettings } from "@/lib/business-settings";
-import type { BookingRow, BookingStatus, ReviewRow, ReviewStatus, ServiceRow } from "@/types/database";
+import { addDays, dueAnniversaries, HAPPENED, THANK_YOU_WINDOW_DAYS } from "@/lib/followups";
+import { todayInLagos } from "@/lib/validation";
+import { DEFAULT_FOLLOWUPS, FOLLOWUP_KEYS } from "@/lib/whatsapp-templates";
+import type { BookingRow, BookingStatus, CampaignMessageStatus, CampaignRow, MarketingContactRow, ReviewRow, ReviewStatus, ServiceRow } from "@/types/database";
 
 export type AdminReview = ReviewRow & { photoUrl: string | null };
 
@@ -186,4 +189,95 @@ export async function getBookingsBetween(start: string, end: string, statuses: B
     .limit(1000);
   if (error) throw new Error(`Couldn't load the calendar: ${error.message}`);
   return data;
+}
+
+// ---------------------------------------------------------------- Follow-ups (manual thank-you / anniversary)
+
+export async function getFollowups() {
+  const supabase = await createClient();
+  const today = todayInLagos();
+  const [thankYous, recentlyThanked, past] = await Promise.all([
+    supabase
+      .from("bookings")
+      .select("*")
+      .in("status", HAPPENED)
+      .is("thanked_at", null)
+      .lt("event_date", today)
+      .gte("event_date", addDays(today, -THANK_YOU_WINDOW_DAYS))
+      .order("event_date", { ascending: false })
+      .limit(200),
+    supabase
+      .from("bookings")
+      .select("*")
+      .not("thanked_at", "is", null)
+      .gte("thanked_at", new Date(Date.now() - 30 * 86_400_000).toISOString())
+      .order("thanked_at", { ascending: false })
+      .limit(20),
+    // Anniversaries: any event at least ~11 months ago that went ahead.
+    supabase.from("bookings").select("*").in("status", HAPPENED).lte("event_date", addDays(today, -330)).limit(5000),
+  ]);
+  const error = thankYous.error ?? recentlyThanked.error ?? past.error;
+  if (error) throw new Error(`Couldn't load follow-ups: ${error.message}`);
+  return {
+    today,
+    thankYous: thankYous.data ?? [],
+    recentlyThanked: recentlyThanked.data ?? [],
+    anniversaries: dueAnniversaries(past.data ?? [], today),
+  };
+}
+
+/** Number of follow-ups waiting (for the overview card). */
+export async function getFollowupCount() {
+  const { thankYous, anniversaries } = await getFollowups();
+  return thankYous.length + anniversaries.filter((a) => a.daysAway <= 7).length;
+}
+
+export async function getFollowupTemplates() {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("site_content").select("key, value").in("key", Object.values(FOLLOWUP_KEYS));
+  if (error) throw new Error(`Couldn't load message templates: ${error.message}`);
+  const saved = new Map(data.map((row) => [row.key, row.value.trim()]));
+  return {
+    thankYou: saved.get(FOLLOWUP_KEYS.thankYou) || DEFAULT_FOLLOWUPS.thankYou,
+    anniversary: saved.get(FOLLOWUP_KEYS.anniversary) || DEFAULT_FOLLOWUPS.anniversary,
+  };
+}
+
+// ---------------------------------------------------------------- WhatsApp offers
+
+export async function getMarketingContacts(): Promise<MarketingContactRow[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("marketing_contacts").select("*").order("created_at", { ascending: false }).limit(5000);
+  if (error) throw new Error(`Couldn't load contacts: ${error.message}`);
+  return data;
+}
+
+export async function getSubscribedCount() {
+  const supabase = await createClient();
+  const { count, error } = await supabase.from("marketing_contacts").select("id", { count: "exact", head: true }).is("opted_out_at", null);
+  if (error) throw new Error(`Couldn't count contacts: ${error.message}`);
+  return count ?? 0;
+}
+
+export type CampaignStats = Record<CampaignMessageStatus, number>;
+export type CampaignWithStats = CampaignRow & { stats: CampaignStats };
+
+export async function getCampaigns(limit = 20): Promise<CampaignWithStats[]> {
+  const supabase = await createClient();
+  const { data: campaigns, error } = await supabase.from("campaigns").select("*").order("created_at", { ascending: false }).limit(limit);
+  if (error) throw new Error(`Couldn't load campaigns: ${error.message}`);
+  if (!campaigns.length) return [];
+  const { data: messages, error: messagesError } = await supabase
+    .from("campaign_messages")
+    .select("campaign_id, status")
+    .in("campaign_id", campaigns.map((c) => c.id))
+    .limit(50000);
+  if (messagesError) throw new Error(`Couldn't load campaign results: ${messagesError.message}`);
+  const stats = new Map<string, CampaignStats>();
+  for (const message of messages) {
+    const entry = stats.get(message.campaign_id) ?? { accepted: 0, sent: 0, delivered: 0, read: 0, failed: 0 };
+    entry[message.status]++;
+    stats.set(message.campaign_id, entry);
+  }
+  return campaigns.map((campaign) => ({ ...campaign, stats: stats.get(campaign.id) ?? { accepted: 0, sent: 0, delivered: 0, read: 0, failed: 0 } }));
 }

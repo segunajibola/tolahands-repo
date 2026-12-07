@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, CalendarHeart, Clock, ImageIcon, MessageSquareQuote, ThumbsUp } from "lucide-react";
+import { ArrowRight, CalendarHeart, Clock, HeartHandshake, ImageIcon, MessageSquareQuote, ThumbsUp } from "lucide-react";
 import { AdminHeading } from "@/components/admin/AdminHeading";
 import { ReviewLinkCard } from "@/components/admin/ReviewLinkCard";
 import { BookingStatusBadge } from "@/components/admin/BookingStatusBadge";
 import { StatusBadge } from "@/components/admin/StatusBadge";
-import { getBookingCounts, getGalleryCounts, getRecentBookings, getRecentReviews, getReviewCounts } from "@/lib/admin/queries";
+import { getBookingCounts, getFollowupCount, getGalleryCounts, getRecentBookings, getRecentReviews, getReviewCounts } from "@/lib/admin/queries";
 import { requireAdmin } from "@/lib/auth";
 import { publicEnv } from "@/lib/env";
 
@@ -15,16 +15,18 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "sh
 
 export default async function AdminOverviewPage() {
   await requireAdmin();
-  const [reviews, gallery, recent, bookings, recentBookings] = await Promise.all([
+  const [reviews, gallery, recent, bookings, recentBookings, followups] = await Promise.all([
     getReviewCounts(),
     getGalleryCounts(),
     getRecentReviews(5),
     getBookingCounts(),
     getRecentBookings(5),
+    getFollowupCount(),
   ]);
 
   const stats = [
     { label: "New bookings", value: bookings.new, icon: CalendarHeart, href: "/admin/bookings?status=new", highlight: bookings.new > 0, note: `${bookings.open} open in total` },
+    { label: "Follow-ups to send", value: followups, icon: HeartHandshake, href: "/admin/follow-ups", highlight: followups > 0, note: "Thank-yous & anniversaries" },
     { label: "Total reviews", value: reviews.total, icon: MessageSquareQuote, href: "/admin/reviews?status=all" },
     { label: "Pending reviews", value: reviews.pending, icon: Clock, href: "/admin/reviews?status=pending", highlight: reviews.pending > 0 },
     { label: "Approved reviews", value: reviews.approved, icon: ThumbsUp, href: "/admin/reviews?status=approved" },
@@ -35,7 +37,7 @@ export default async function AdminOverviewPage() {
     <div className="flex flex-col gap-8">
       <AdminHeading title="Overview" description="A quick look at bookings, reviews and the gallery." />
 
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-6">
         {stats.map(({ label, value, icon: Icon, href, highlight, note }) => (
           <Link
             key={label}

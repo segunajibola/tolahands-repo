@@ -3,8 +3,10 @@ import Link from "next/link";
 import { CalendarHeart } from "lucide-react";
 import { AdminHeading } from "@/components/admin/AdminHeading";
 import { BookingCard } from "@/components/admin/BookingCard";
-import { getBookingCounts, getBookings, type BookingFilter } from "@/lib/admin/queries";
+import { getBookingCounts, getBookings, getFollowupTemplates, type BookingFilter } from "@/lib/admin/queries";
 import { requireAdmin } from "@/lib/auth";
+import { reviewHref } from "@/lib/data";
+import { publicEnv } from "@/lib/env";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Bookings" };
@@ -33,7 +35,8 @@ export default async function AdminBookingsPage({ searchParams }: PageProps<"/ad
   await requireAdmin();
   const { status } = await searchParams;
   const filter = (FILTERS.find((f) => f.value === status)?.value ?? "open") as BookingFilter;
-  const [counts, bookings] = await Promise.all([getBookingCounts(), getBookings(filter)]);
+  const [counts, bookings, templates] = await Promise.all([getBookingCounts(), getBookings(filter), getFollowupTemplates()]);
+  const reviewLink = `${publicEnv.siteUrl}${reviewHref}`;
 
   return (
     <div className="flex flex-col gap-6">
@@ -73,7 +76,7 @@ export default async function AdminBookingsPage({ searchParams }: PageProps<"/ad
         <ul className="flex flex-col gap-4">
           {bookings.map((booking) => (
             <li key={booking.id}>
-              <BookingCard booking={booking} />
+              <BookingCard booking={booking} thankYouTemplate={templates.thankYou} reviewLink={reviewLink} />
             </li>
           ))}
         </ul>

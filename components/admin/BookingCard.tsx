@@ -1,11 +1,13 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { CalendarDays, MessageCircle, Phone, Trash2 } from "lucide-react";
+import { AlertTriangle, CalendarDays, MessageCircle, Phone, Trash2 } from "lucide-react";
 import { BookingStatusBadge } from "@/components/admin/BookingStatusBadge";
+import { FollowupItem } from "@/components/admin/FollowupItem";
 import { useToast } from "@/components/admin/Toast";
 import { deleteBooking, saveBookingNotes, setBookingStatus, type ActionResult } from "@/lib/actions/admin";
 import { cn, toWhatsAppNumber, waLink } from "@/lib/utils";
+import { fillFollowup } from "@/lib/whatsapp-templates";
 import type { BookingRow } from "@/types/database";
 
 const STATUS_OPTIONS = [
@@ -32,13 +34,14 @@ function whenLabel(days: number) {
   return days === -1 ? "Yesterday" : `${-days} days ago`;
 }
 
-export function BookingCard({ booking }: { booking: BookingRow }) {
+export function BookingCard({ booking, thankYouTemplate, reviewLink }: { booking: BookingRow; thankYouTemplate: string; reviewLink: string }) {
   const notify = useToast();
   const [pending, startTransition] = useTransition();
   const [notes, setNotes] = useState(booking.admin_notes ?? "");
   const notesChanged = notes !== (booking.admin_notes ?? "");
   const days = daysUntil(booking.event_date);
   const open = ["new", "contacted", "confirmed"].includes(booking.status);
+  const happened = days < 0 && ["confirmed", "completed"].includes(booking.status);
 
   function run(action: () => Promise<ActionResult>) {
     startTransition(async () => {
@@ -68,6 +71,11 @@ export function BookingCard({ booking }: { booking: BookingRow }) {
       <header className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <h2 className="font-serif text-xl text-[color:var(--purple-deep)]">{booking.name}</h2>
         <BookingStatusBadge status={booking.status} />
+        {booking.marketing_opt_in && (
+          <span className="rounded-full bg-emerald-50 px-2 py-0.5 font-sans text-xs text-emerald-800" title="Agreed to receive offers on WhatsApp">
+            Offers opt-in
+          </span>
+        )}
         <span className="ml-auto font-sans text-xs text-[color:var(--ink-muted)]">Requested {dateTime.format(new Date(booking.created_at))}</span>
       </header>
 
@@ -129,6 +137,39 @@ export function BookingCard({ booking }: { booking: BookingRow }) {
           </select>
         </label>
       </div>
+
+      {happened && (
+        <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl bg-[color:var(--purple-soft)]/30 px-4 py-3">
+          <span className="font-sans text-xs font-medium uppercase tracking-[0.15em] text-[color:var(--ink-muted)]">Follow-up</span>
+          <FollowupItem
+            compact
+            bookingId={booking.id}
+            kind="thank_you"
+            name={booking.name}
+            details=""
+            done={Boolean(booking.thanked_at)}
+            doneLabel={booking.thanked_at ? `Thank-you sent ${dateTime.format(new Date(booking.thanked_at))}` : undefined}
+            whatsappHref={waLink(
+              toWhatsAppNumber(booking.phone),
+              fillFollowup(thankYouTemplate, {
+                name: booking.name,
+                event: booking.event_type,
+                date: dateLong.format(new Date(`${booking.event_date}T00:00:00Z`)),
+                reviewLink,
+              }),
+            )}
+          />
+        </div>
+      )}
+
+      {booking.alert_error && (
+        <p className="mt-3 flex items-start gap-2 rounded-xl bg-red-50 px-4 py-2.5 font-sans text-xs text-red-800">
+          <AlertTriangle size={14} className="mt-0.5 shrink-0" />
+          <span>
+            The WhatsApp alert for this booking didn&rsquo;t go through{booking.alert_sent_at ? " to every team number" : ""}: {booking.alert_error}
+          </span>
+        </p>
+      )}
 
       <div className="mt-4 flex flex-col gap-2">
         <label htmlFor={`notes-${booking.id}`} className="font-sans text-xs font-medium uppercase tracking-[0.15em] text-[color:var(--ink-muted)]">

@@ -170,6 +170,19 @@ export function Booking({ intro = DEFAULT_INTRO, contact }: { intro?: string; co
               placeholder="Tell us more about your vision: the mood, the setting, any colours or details you love..."
             />
 
+            <label htmlFor="offersOptIn" className="flex cursor-pointer items-start gap-3 font-sans text-sm text-[color:var(--ink-muted)]">
+              <input
+                id="offersOptIn"
+                type="checkbox"
+                checked={form.offersOptIn}
+                onChange={(e) => update("offersOptIn", e.target.checked)}
+                className="mt-0.5 h-4 w-4 shrink-0 accent-[color:var(--purple)]"
+              />
+              <span>
+                Send me occasional offers and seasonal packages on WhatsApp. You can reply STOP at any time.
+              </span>
+            </label>
+
             <Button type="submit" className="mt-2 self-start" disabled={status === "submitting"}>
               {status === "submitting" ? "Sending..." : "Submit Booking Request"}
             </Button>

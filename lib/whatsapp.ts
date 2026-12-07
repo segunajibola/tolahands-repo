@@ -122,7 +122,7 @@ export async function listMarketingTemplates(): Promise<{ templates: TemplateInf
     const result: Awaited<ReturnType<typeof graph<{ data: WaTemplate[]; paging?: { next?: string } }>>> = await graph(path);
     if (!result.ok) return { templates: [], error: result.error };
     templates.push(...result.data.data);
-    const next = result.data.paging?.next;
+    const next: string | undefined = result.data.paging?.next;
     path = next ? next.replace(/^https:\/\/graph\.facebook\.com\/v[\d.]+\//, "") : null;
   }
   const marketing = templates.filter((t) => t.status === "APPROVED" && t.category === "MARKETING");

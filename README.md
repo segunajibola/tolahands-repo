@@ -42,6 +42,8 @@ Sign in at `/admin/login`.
 - **Overview**: booking, review and gallery counts, latest booking requests and reviews, and the shareable review link (copy or share on WhatsApp).
 - **Bookings**: requests from the Contact page form. Filter by status (new, contacted, confirmed, completed, cancelled), call or WhatsApp the customer in one tap, change status, keep private team notes, delete.
 - **Calendar**: month view of booking requests on their event dates (colour-coded by status, cancelled ones left out), with an agenda list for phones and a "Confirmed only" filter. Each event opens its booking.
+- **Follow-ups**: thank-you messages due after confirmed or completed events (last 90 days) and anniversaries coming up in the next 30 days. One tap opens WhatsApp with the message ready (wa.me link, sent from your own phone, free), then tick it off. The wording is editable. Booking cards show the same thank-you step.
+- **WhatsApp Offers**: paid seasonal-offer campaigns through the WhatsApp Cloud API, sent with templates Meta has approved as Marketing. It shows a preview and estimated cost, lets you send yourself a test, and records sent, delivered, read and failed counts. **Contacts** lists customers who ticked "Send me offers" on the booking form, plus past customers you add with their permission; unsubscribe or delete any of them. Replying STOP unsubscribes automatically (webhook).
 - **Reviews**: filter by pending / approved / rejected, read, approve, reject, edit, delete.
 - **Gallery**: edit titles, captions and event categories; publish or hide; reorder; delete (also removes the stored file).
 - **Upload Images**: several photos at once, resized in the browser and stored permanently in Supabase Storage.
@@ -51,6 +53,26 @@ Sign in at `/admin/login`.
 - **Account**: change your password (checks the current one first, then signs out any other devices).
 
 Security: every admin page and action checks the signed-in user on the server (`requireAdmin()` in [lib/auth.ts](lib/auth.ts)), and Postgres Row Level Security plus storage policies refuse writes from anyone not listed in `public.admins`. Customer reviews go through [app/api/reviews/route.ts](app/api/reviews/route.ts), which validates them and always saves them as `pending`. Booking requests go through [app/api/booking/route.ts](app/api/booking/route.ts); only admins can read them.
+
+## WhatsApp
+
+Only two things use paid WhatsApp messages; everything else is a free wa.me link.
+
+| What | How | Cost (Nigeria, per delivered message) |
+|---|---|---|
+| New-booking alert to the team | Automatic: Utility template `new_booking_alert` to every number in `WHATSAPP_ALERT_TO` | ~$0.0067 (~₦10) |
+| Seasonal offers | Admin → WhatsApp Offers: Marketing templates, opted-in contacts only | ~$0.0516 (~₦80) |
+| Thank-you, review request, anniversary | Admin → Follow-ups: wa.me link, sent from your own phone | Free |
+
+Setup, once (the admin page shows the same checklist with ticks):
+
+1. In Meta Business, add a WhatsApp Business Account and connect a **spare** number to the Cloud API. A number on the Cloud API can't also be used in the WhatsApp app. Add a payment method.
+2. Create a System User with a permanent token (`whatsapp_business_messaging` and `whatsapp_business_management`). Set the `WHATSAPP_*` variables from [.env.example](.env.example) in Vercel, then redeploy.
+3. Create the Utility template `new_booking_alert` with exactly six body variables, in this order: name, phone, event type, date, guests, budget.
+4. Set the webhook URL `https://<domain>/api/whatsapp/webhook` with your `WHATSAPP_VERIFY_TOKEN`, subscribe to `messages`, and set `WHATSAPP_APP_SECRET`. Every call is checked against Meta's signature.
+5. Create Marketing templates for offers. Use `{{1}}` for the first name, and add a "Stop promotions" quick-reply button.
+
+If an alert fails, the booking is still saved and its card in Admin → Bookings shows the error. New numbers can message about 250 customers a day until Meta verifies the business.
 
 ## Content
 

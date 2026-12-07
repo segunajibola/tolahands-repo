@@ -101,6 +101,15 @@ async function writeDenied(client: SupabaseClient, label: string) {
   const phoneEdit = await client.from("site_content").upsert({ key: "contact.phones", value: "09000000000" });
   check(`${label}: cannot change contact numbers`, Boolean(phoneEdit.error), phoneEdit.error?.message ?? "upsert succeeded");
 
+  const contactsRead = await client.from("marketing_contacts").select("id").limit(5);
+  check(`${label}: cannot read offer contacts`, Boolean(contactsRead.error) || contactsRead.data?.length === 0, contactsRead.data?.length);
+  const contactInsert = await client.from("marketing_contacts").insert({ phone: "2349000000002", name: tag });
+  check(`${label}: cannot add offer contacts`, Boolean(contactInsert.error), contactInsert.error?.message ?? "insert succeeded");
+  const campaignRead = await client.from("campaigns").select("id").limit(5);
+  check(`${label}: cannot read campaigns`, Boolean(campaignRead.error) || campaignRead.data?.length === 0, campaignRead.data?.length);
+  const campaignInsert = await client.from("campaigns").insert({ name: tag, template_name: "x", template_language: "en" });
+  check(`${label}: cannot create campaigns`, Boolean(campaignInsert.error), campaignInsert.error?.message ?? "insert succeeded");
+
   const makeAdmin = await client.from("admins").insert({ user_id: "00000000-0000-0000-0000-000000000000" });
   check(`${label}: cannot add admins`, Boolean(makeAdmin.error), makeAdmin.error?.message ?? "insert succeeded");
 
@@ -205,6 +214,17 @@ try {
   const visibleService = await anon.from("services").select("price_from").eq("title", tag);
   check("visible service and its price reach visitors", visibleService.data?.[0]?.price_from === "₦1,000,000");
 
+  const contact = await admin.from("marketing_contacts").insert({ phone: "2349000000001", name: tag, source: "manual" }).select("id").single();
+  check("can add an offers contact", !contact.error, contact.error?.message);
+  const unsubscribe = await admin.from("marketing_contacts").update({ opted_out_at: new Date().toISOString() }).eq("name", tag).select("id");
+  check("can unsubscribe an offers contact", unsubscribe.data?.length === 1, unsubscribe.error?.message);
+  const badContact = await admin.from("marketing_contacts").insert({ phone: "08012345678", name: tag, source: "manual" });
+  check("contacts must be stored in international format", Boolean(badContact.error), "local-format number accepted");
+  const campaign = await admin.from("campaigns").insert({ name: tag, template_name: "sectest", template_language: "en" }).select("id").single();
+  check("can record a campaign", !campaign.error, campaign.error?.message);
+  const followup = await admin.from("bookings").update({ thanked_at: new Date().toISOString(), anniversary_sent_year: 2026 }).eq("id", seededBooking.id).select("id");
+  check("can tick off booking follow-ups", followup.data?.length === 1, followup.error?.message);
+
   const adminPath = `2026/${randomUUID()}.png`;
   const adminUpload = await admin.storage.from("gallery").upload(adminPath, PNG, { contentType: "image/png" });
   check("can upload to the gallery bucket", !adminUpload.error, adminUpload.error?.message);
@@ -268,12 +288,27 @@ Booking API (${baseUrl}/api/booking)`);
     const badPhone = await book({ ...validBooking, phone: "abc" });
     check("rejects an invalid phone number (400)", badPhone.status === 400, badPhone.status);
 
-    const bookingOk = await book({ ...validBooking, status: "confirmed" });
+    const bookingOk = await book({ ...validBooking, status: "confirmed", offersOptIn: true } as unknown as Record<string, string>);
     check("accepts a valid booking", bookingOk.ok, await bookingOk.clone().text());
     const savedBooking = await service.from("bookings").select("status, event_experience").eq("name", bookingName).maybeSingle();
     check("booking saved to the database as 'new'", savedBooking.data?.status === "new", savedBooking.data);
     const anonBooking = await anon.from("bookings").select("id").eq("name", bookingName);
     check("saved booking is not visible publicly", (anonBooking.data ?? []).length === 0);
+    await new Promise((resolve) => setTimeout(resolve, 2000)); // opt-in is saved just after the response
+    const optIn = await service.from("marketing_contacts").select("phone, source, opted_out_at").eq("name", bookingName).maybeSingle();
+    check("ticking the offers box adds the customer to the offers list", optIn.data?.phone === "2348012345678" && !optIn.data?.opted_out_at, optIn.data);
+
+    console.log(`\nWhatsApp webhook (${baseUrl}/api/whatsapp/webhook)`);
+    const unsigned = await fetch(`${baseUrl}/api/whatsapp/webhook`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ entry: [{ changes: [{ value: { messages: [{ from: "2348012345678", type: "text", text: { body: "STOP" } }] } }] }] }),
+    });
+    check("rejects unsigned webhook calls (401)", unsigned.status === 401, unsigned.status);
+    const forged = await fetch(`${baseUrl}/api/whatsapp/webhook`, { method: "POST", headers: { "x-hub-signature-256": `sha256=${"0".repeat(64)}` }, body: "{}" });
+    check("rejects a forged signature (401)", forged.status === 401, forged.status);
+    const badVerify = await fetch(`${baseUrl}/api/whatsapp/webhook?hub.mode=subscribe&hub.verify_token=wrong&hub.challenge=123`);
+    check("rejects verification with the wrong token (403)", badVerify.status === 403, badVerify.status);
   }
 } catch (error) {
   failed++;
@@ -283,6 +318,8 @@ Booking API (${baseUrl}/api/booking)`);
   await service.from("gallery_images").delete().like("title", "SECTEST%");
   await service.from("bookings").delete().like("name", "SECTEST%");
   await service.from("services").delete().like("title", "SECTEST%");
+  await service.from("marketing_contacts").delete().like("name", "SECTEST%");
+  await service.from("campaigns").delete().like("name", "SECTEST%");
   for (const { bucket, path } of cleanupFiles) await service.storage.from(bucket).remove([path]);
   for (const id of cleanupUsers) await service.auth.admin.deleteUser(id);
 }

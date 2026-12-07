@@ -5,6 +5,7 @@
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 
 export type ReviewStatus = "pending" | "approved" | "rejected";
+export type BookingStatus = "new" | "contacted" | "confirmed" | "completed" | "cancelled";
 
 type Relationship = {
   foreignKeyName: string;
@@ -62,6 +63,22 @@ export type SiteContentRow = {
   updated_at: string;
 };
 
+export type BookingRow = {
+  id: string;
+  name: string;
+  phone: string;
+  event_type: string;
+  event_date: string;
+  event_experience: string | null;
+  guest_size: string | null;
+  budget: string | null;
+  additional_info: string | null;
+  status: BookingStatus;
+  admin_notes: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
 export type AdminRow = {
   user_id: string;
   created_at: string;
@@ -87,6 +104,7 @@ export type Database = {
       >;
       event_categories: Table<EventCategoryRow, "name">;
       site_content: Table<SiteContentRow, "key" | "value">;
+      bookings: Table<BookingRow, "name" | "phone" | "event_type" | "event_date">;
     };
     Views: { [_ in never]: never };
     Functions: {
@@ -94,6 +112,7 @@ export type Database = {
     };
     Enums: {
       review_status: ReviewStatus;
+      booking_status: BookingStatus;
     };
     CompositeTypes: { [_ in never]: never };
   };

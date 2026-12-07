@@ -6,7 +6,7 @@
 import "server-only";
 import { BUCKETS, storageUrl } from "@/lib/storage";
 import { createClient } from "@/lib/supabase/server";
-import type { ReviewRow, ReviewStatus } from "@/types/database";
+import type { BookingRow, BookingStatus, ReviewRow, ReviewStatus } from "@/types/database";
 
 export type AdminReview = ReviewRow & { photoUrl: string | null };
 
@@ -115,4 +115,40 @@ export async function getSavedContent(): Promise<Record<string, string>> {
   const { data, error } = await supabase.from("site_content").select("key, value");
   if (error) throw new Error(`Couldn't load site content: ${error.message}`);
   return Object.fromEntries(data.map((row) => [row.key, row.value]));
+}
+
+// ---------------------------------------------------------------- Bookings
+
+export type BookingFilter = BookingStatus | "open" | "all";
+const OPEN_STATUSES: BookingStatus[] = ["new", "contacted", "confirmed"];
+
+export async function getBookingCounts(): Promise<Record<BookingFilter, number>> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("bookings").select("status").limit(10000);
+  if (error) throw new Error(`Couldn't count bookings: ${error.message}`);
+  const counts: Record<BookingFilter, number> = { open: 0, new: 0, contacted: 0, confirmed: 0, completed: 0, cancelled: 0, all: data.length };
+  for (const row of data) {
+    counts[row.status]++;
+    if (OPEN_STATUSES.includes(row.status)) counts.open++;
+  }
+  return counts;
+}
+
+/** Open bookings are sorted by event date (soonest first); everything else newest request first. */
+export async function getBookings(filter: BookingFilter): Promise<BookingRow[]> {
+  const supabase = await createClient();
+  let query = supabase.from("bookings").select("*").limit(500);
+  if (filter === "open") query = query.in("status", OPEN_STATUSES).order("event_date", { ascending: true });
+  else if (filter !== "all") query = query.eq("status", filter).order("created_at", { ascending: false });
+  else query = query.order("created_at", { ascending: false });
+  const { data, error } = await query;
+  if (error) throw new Error(`Couldn't load bookings: ${error.message}`);
+  return data;
+}
+
+export async function getRecentBookings(limit = 5): Promise<BookingRow[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("bookings").select("*").order("created_at", { ascending: false }).limit(limit);
+  if (error) throw new Error(`Couldn't load bookings: ${error.message}`);
+  return data;
 }

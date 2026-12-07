@@ -8,6 +8,7 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import { SelectField, TextAreaField, TextField } from "@/components/ui/FormField";
 import { bookingExperienceOptions, budgetRanges, contact, eventTypes, guestSizes, pricing } from "@/lib/data";
 import { waLink } from "@/lib/utils";
+import { todayInLagos } from "@/lib/validation";
 import type { BookingFormData } from "@/types";
 
 const initialState: BookingFormData = {
@@ -30,25 +31,31 @@ export function Booking({ intro = DEFAULT_INTRO }: { intro?: string }) {
   const [form, setForm] = useState<BookingFormData>(initialState);
   const [status, setStatus] = useState<Status>("idle");
   const [errorMessage, setErrorMessage] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
   function update<K extends keyof BookingFormData>(key: K, value: BookingFormData[K]) {
     setForm((prev) => ({ ...prev, [key]: value }));
   }
 
-  async function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const website = String(new FormData(e.currentTarget).get("website") ?? "");
     setStatus("submitting");
     setErrorMessage("");
+    setFieldErrors({});
 
     try {
       const res = await fetch("/api/booking", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify({ ...form, website }),
       });
 
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "Something went wrong.");
+      if (!res.ok) {
+        setFieldErrors(data.fieldErrors ?? {});
+        throw new Error(data.error ?? "Something went wrong.");
+      }
 
       setStatus("success");
       setForm(initialState);
@@ -71,6 +78,11 @@ export function Booking({ intro = DEFAULT_INTRO }: { intro?: string }) {
       <div className="mt-12 grid gap-10 lg:grid-cols-5">
         <Reveal className="lg:col-span-3">
           <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+            {/* Honeypot: hidden from people, often filled in by spam bots. */}
+            <div className="absolute -left-[9999px] h-0 w-0 overflow-hidden" aria-hidden="true">
+              <label htmlFor="booking-website">Website</label>
+              <input id="booking-website" name="website" type="text" tabIndex={-1} autoComplete="off" />
+            </div>
             <div className="grid gap-5 sm:grid-cols-2">
               <TextField
                 id="name"
@@ -79,6 +91,8 @@ export function Booking({ intro = DEFAULT_INTRO }: { intro?: string }) {
                 value={form.name}
                 onChange={(e) => update("name", e.target.value)}
                 placeholder="Your full name"
+                autoComplete="name"
+                error={fieldErrors.name}
               />
               <TextField
                 id="phone"
@@ -88,6 +102,8 @@ export function Booking({ intro = DEFAULT_INTRO }: { intro?: string }) {
                 value={form.phone}
                 onChange={(e) => update("phone", e.target.value)}
                 placeholder="080..."
+                autoComplete="tel"
+                error={fieldErrors.phone}
               />
             </div>
 
@@ -99,6 +115,7 @@ export function Booking({ intro = DEFAULT_INTRO }: { intro?: string }) {
                 options={eventTypes}
                 value={form.eventType}
                 onChange={(e) => update("eventType", e.target.value as BookingFormData["eventType"])}
+                error={fieldErrors.eventType}
               />
               <TextField
                 id="eventDate"
@@ -107,6 +124,9 @@ export function Booking({ intro = DEFAULT_INTRO }: { intro?: string }) {
                 required
                 value={form.eventDate}
                 onChange={(e) => update("eventDate", e.target.value)}
+                min={todayInLagos()}
+                suppressHydrationWarning
+                error={fieldErrors.eventDate}
               />
             </div>
 
@@ -152,13 +172,13 @@ export function Booking({ intro = DEFAULT_INTRO }: { intro?: string }) {
             </Button>
 
             {status === "success" && (
-              <p className="font-sans text-sm text-[color:var(--purple)]">
+              <p role="status" className="font-sans text-sm text-[color:var(--purple)]">
                 Thank you! Your booking request has been received. We&rsquo;ll be in touch shortly to
                 confirm details and share a secure payment link for your deposit.
               </p>
             )}
             {status === "error" && (
-              <p className="font-sans text-sm text-red-600">{errorMessage}</p>
+              <p role="alert" className="font-sans text-sm text-red-600">{errorMessage}</p>
             )}
           </form>
         </Reveal>

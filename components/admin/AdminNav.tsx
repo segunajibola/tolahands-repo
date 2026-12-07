@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { FileText, Images, LayoutDashboard, MessageSquareQuote, Upload } from "lucide-react";
+import { CalendarHeart, FileText, Images, LayoutDashboard, MessageSquareQuote, Upload } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const items = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard },
+  { href: "/admin/bookings", label: "Bookings", icon: CalendarHeart },
   { href: "/admin/reviews", label: "Reviews", icon: MessageSquareQuote },
   { href: "/admin/gallery", label: "Gallery", icon: Images },
   { href: "/admin/upload", label: "Upload Images", icon: Upload },

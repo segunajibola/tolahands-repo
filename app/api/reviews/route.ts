@@ -6,23 +6,11 @@
  * also forces this). Nothing submitted here is ever published automatically.
  */
 import { publicEnv } from "@/lib/env";
+import { clientIp, rateLimited } from "@/lib/rate-limit";
 import { IMAGE_LIMITS, BUCKETS } from "@/lib/storage";
 import { createServiceClient } from "@/lib/supabase/admin";
 import { EXTENSION_FOR_TYPE, reviewFieldsFromForm, reviewSchema, sniffImageType } from "@/lib/validation";
 
-// Best-effort limit per server instance: 5 submissions per IP per 10 minutes.
-const WINDOW_MS = 10 * 60 * 1000;
-const MAX_PER_WINDOW = 5;
-const recent = new Map<string, number[]>();
-
-function rateLimited(ip: string) {
-  const now = Date.now();
-  const hits = (recent.get(ip) ?? []).filter((time) => now - time < WINDOW_MS);
-  hits.push(now);
-  recent.set(ip, hits);
-  if (recent.size > 5000) recent.clear();
-  return hits.length > MAX_PER_WINDOW;
-}
 
 const fail = (error: string, status = 400, fieldErrors?: Record<string, string>) =>
   Response.json({ error, fieldErrors }, { status });
@@ -32,8 +20,7 @@ export async function POST(request: Request) {
     return fail("Reviews can't be received online yet. Please send your review to us on WhatsApp.", 503);
   }
 
-  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-  if (rateLimited(ip)) return fail("Too many submissions. Please try again in a few minutes.", 429);
+  if (rateLimited(`review:${clientIp(request)}`, 5, 10 * 60 * 1000)) return fail("Too many submissions. Please try again in a few minutes.", 429);
 
   let formData: FormData;
   try {

@@ -85,6 +85,15 @@ async function writeDenied(client: SupabaseClient, label: string) {
   const content = await client.from("site_content").upsert({ key: "home.intro", value: "hacked" });
   check(`${label}: cannot edit site content`, Boolean(content.error), content.error?.message ?? "upsert succeeded");
 
+  const bookingRead = await client.from("bookings").select("id");
+  check(`${label}: cannot read bookings`, Boolean(bookingRead.error) || bookingRead.data?.length === 0, bookingRead.data?.length);
+
+  const bookingInsert = await client.from("bookings").insert({ name: tag, phone: "08000000000", event_type: "Wedding", event_date: "2030-01-01" });
+  check(`${label}: cannot insert bookings directly`, Boolean(bookingInsert.error), bookingInsert.error?.message ?? "insert succeeded");
+
+  const bookingUpdate = await client.from("bookings").update({ status: "confirmed" }).neq("id", "00000000-0000-0000-0000-000000000000").select("id");
+  check(`${label}: cannot change bookings`, Boolean(bookingUpdate.error) || bookingUpdate.data?.length === 0, bookingUpdate.data?.length);
+
   const makeAdmin = await client.from("admins").insert({ user_id: "00000000-0000-0000-0000-000000000000" });
   check(`${label}: cannot add admins`, Boolean(makeAdmin.error), makeAdmin.error?.message ?? "insert succeeded");
 
@@ -109,6 +118,14 @@ try {
     .single();
   if (seedError) throw seedError;
   check("trigger: a review inserted without an admin session is forced to 'pending'", seededReview.status === "pending", seededReview.status);
+
+  const { data: seededBooking, error: bookingSeedError } = await service
+    .from("bookings")
+    .insert({ name: tag, phone: "08000000000", event_type: "Wedding", event_date: "2030-01-01" })
+    .select("id, status")
+    .single();
+  if (bookingSeedError) throw bookingSeedError;
+  check("bookings start as 'new'", seededBooking.status === "new", seededBooking.status);
 
   const hiddenPath = `2026/${randomUUID()}.png`;
   await service.storage.from("gallery").upload(hiddenPath, PNG, { contentType: "image/png" });
@@ -136,8 +153,8 @@ try {
 
   const signUp = await anon.auth.signUp({ email: `sectest-${randomUUID().slice(0, 8)}@example.com`, password: `${randomUUID()}Aa1!` });
   if (signUp.data.user) cleanupUsers.push(signUp.data.user.id);
-  if (signUp.error) check("public sign-ups are disabled", true);
-  else console.log("  ! public sign-ups are ENABLED — turn them off (Authentication → Sign In / Providers). Not a data risk: new accounts aren't admins.");
+  if (signUp.error?.code === "signup_disabled") check("public sign-ups are disabled", true);
+  else console.log(`  ! public sign-ups look ENABLED (${signUp.error?.message ?? "account created"}) — turn them off in Authentication → Sign In / Providers. Not a data risk: new accounts aren't admins.`);
 
   await writeDenied(anon, "anon");
 
@@ -166,6 +183,11 @@ try {
   check("can reject a review", reject.data?.status === "rejected", reject.error?.message);
   const hiddenAgain = await anon.from("reviews").select("id").eq("id", seededReview.id);
   check("rejected review is hidden from visitors", hiddenAgain.data?.length === 0);
+
+  const adminBookings = await admin.from("bookings").select("id").eq("id", seededBooking.id);
+  check("can read booking requests", adminBookings.data?.length === 1, adminBookings.error?.message);
+  const confirm = await admin.from("bookings").update({ status: "confirmed", admin_notes: "Deposit paid" }).eq("id", seededBooking.id).select("status").single();
+  check("can update a booking status and notes", confirm.data?.status === "confirmed", confirm.error?.message);
 
   const adminPath = `2026/${randomUUID()}.png`;
   const adminUpload = await admin.storage.from("gallery").upload(adminPath, PNG, { contentType: "image/png" });
@@ -217,6 +239,25 @@ try {
     if (stored.data?.photo_path) cleanupFiles.push({ bucket: "review-photos", path: stored.data.photo_path });
     const publicView = await anon.from("reviews").select("id").eq("full_name", apiName);
     check("new submission is not visible publicly", publicView.data?.length === 0);
+
+    console.log(`
+Booking API (${baseUrl}/api/booking)`);
+    const bookingName = `${tag} Booking`;
+    const book = (body: Record<string, string>) =>
+      fetch(`${baseUrl}/api/booking`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+    const validBooking = { name: bookingName, phone: "08012345678", eventType: "Wedding", eventDate: "2030-06-15", eventTheme: "Timeless Luxury", guestSize: "100-200", budget: "₦1M - ₦3M", additionalInfo: "Garden reception" };
+
+    const pastDate = await book({ ...validBooking, eventDate: "2020-01-01" });
+    check("rejects a date in the past (400)", pastDate.status === 400, pastDate.status);
+    const badPhone = await book({ ...validBooking, phone: "abc" });
+    check("rejects an invalid phone number (400)", badPhone.status === 400, badPhone.status);
+
+    const bookingOk = await book({ ...validBooking, status: "confirmed" });
+    check("accepts a valid booking", bookingOk.ok, await bookingOk.clone().text());
+    const savedBooking = await service.from("bookings").select("status, event_experience").eq("name", bookingName).maybeSingle();
+    check("booking saved to the database as 'new'", savedBooking.data?.status === "new", savedBooking.data);
+    const anonBooking = await anon.from("bookings").select("id").eq("name", bookingName);
+    check("saved booking is not visible publicly", (anonBooking.data ?? []).length === 0);
   }
 } catch (error) {
   failed++;
@@ -224,6 +265,7 @@ try {
 } finally {
   await service.from("reviews").delete().like("full_name", "SECTEST%");
   await service.from("gallery_images").delete().like("title", "SECTEST%");
+  await service.from("bookings").delete().like("name", "SECTEST%");
   for (const { bucket, path } of cleanupFiles) await service.storage.from(bucket).remove([path]);
   for (const id of cleanupUsers) await service.auth.admin.deleteUser(id);
 }

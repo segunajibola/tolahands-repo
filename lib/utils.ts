@@ -23,3 +23,11 @@ export function waLink(intlNumber: string, message: string) {
 export function isActivePath(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
 }
+
+/** Nigerian phone number in WhatsApp's international format (0803… → 234803…). */
+export function toWhatsAppNumber(phone: string) {
+  const digits = digitsOnly(phone);
+  if (digits.startsWith("234")) return digits;
+  if (digits.startsWith("0") && digits.length === 11) return `234${digits.slice(1)}`;
+  return digits;
+}

@@ -14,6 +14,7 @@ import { CONTENT_FIELDS } from "@/lib/content-fields";
 import { BUCKETS } from "@/lib/storage";
 import { createClient } from "@/lib/supabase/server";
 import {
+  BOOKING_STATUSES,
   cleanText,
   contentValueSchema,
   galleryDetailsSchema,
@@ -291,4 +292,50 @@ export async function saveContent(formData: FormData): Promise<ActionResult> {
 
   refreshSite();
   return ok("Website text saved.");
+}
+
+// ---------------------------------------------------------------- Bookings
+
+const bookingStatusSchema = z.enum(BOOKING_STATUSES);
+
+export async function setBookingStatus(id: string, status: string): Promise<ActionResult> {
+  await requireAdmin();
+  const parsed = bookingStatusSchema.safeParse(status);
+  if (!uuid.safeParse(id).success || !parsed.success) return fail("Invalid request.");
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("bookings").update({ status: parsed.data }).eq("id", id).select("id");
+  if (error) return dbFail("setBookingStatus", error);
+  if (!data.length) return fail("That booking no longer exists.");
+
+  revalidatePath("/admin", "layout");
+  return ok(`Booking marked as ${parsed.data}.`);
+}
+
+export async function saveBookingNotes(id: string, notes: string): Promise<ActionResult> {
+  await requireAdmin();
+  if (!uuid.safeParse(id).success) return fail("Invalid request.");
+  const value = cleanText(notes, { multiline: true });
+  if (value.length > 2000) return fail("Notes can be up to 2,000 characters.");
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("bookings").update({ admin_notes: value || null }).eq("id", id).select("id");
+  if (error) return dbFail("saveBookingNotes", error);
+  if (!data.length) return fail("That booking no longer exists.");
+
+  revalidatePath("/admin", "layout");
+  return ok("Notes saved.");
+}
+
+export async function deleteBooking(id: string): Promise<ActionResult> {
+  await requireAdmin();
+  if (!uuid.safeParse(id).success) return fail("Invalid request.");
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("bookings").delete().eq("id", id).select("id");
+  if (error) return dbFail("deleteBooking", error);
+  if (!data.length) return fail("That booking no longer exists.");
+
+  revalidatePath("/admin", "layout");
+  return ok("Booking deleted.");
 }

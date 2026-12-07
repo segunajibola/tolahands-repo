@@ -1,55 +1,42 @@
-import { Resend } from "resend";
-import { cleanText } from "@/lib/validation";
-import type { BookingFormData } from "@/types";
+/**
+ * POST /api/booking — booking requests from the form on /contact.
+ *
+ * Validates and cleans the fields, then saves the request to the `bookings`
+ * table, where the team sees it under Admin → Bookings.
+ */
+import { publicEnv } from "@/lib/env";
+import { clientIp, rateLimited } from "@/lib/rate-limit";
+import { createServiceClient } from "@/lib/supabase/admin";
+import { bookingSchema, cleanText, type BookingInput } from "@/lib/validation";
 
-async function sendNotificationEmail(data: BookingFormData & { submittedAt: string }) {
-  const apiKey = process.env.RESEND_API_KEY;
-  const to = process.env.BOOKING_NOTIFICATION_EMAIL;
-  const from = process.env.RESEND_FROM_EMAIL;
+const FIELDS = ["name", "phone", "eventType", "eventDate", "eventTheme", "guestSize", "budget", "additionalInfo"] as const;
 
-  if (!apiKey || !to || !from) return false;
-
-  try {
-    const resend = new Resend(apiKey);
-    const { error } = await resend.emails.send({
-      from,
-      to,
-      subject: `New Booking Request: ${data.name} — ${data.eventType}`,
-      text: [
-        `Name: ${data.name}`,
-        `Phone: ${data.phone}`,
-        `Event type: ${data.eventType}`,
-        `Event date: ${data.eventDate}`,
-        data.eventTheme && `Event experience: ${data.eventTheme}`,
-        `Guest size: ${data.guestSize}`,
-        `Budget: ${data.budget}`,
-        data.additionalInfo && `Additional information: ${data.additionalInfo}`,
-        `Submitted: ${data.submittedAt}`,
-      ]
-        .filter(Boolean)
-        .join("\n"),
+async function saveBooking(data: BookingInput) {
+  if (!publicEnv.hasSupabase || !process.env.SUPABASE_SERVICE_ROLE_KEY) return false;
+  const { error } = await createServiceClient()
+    .from("bookings")
+    .insert({
+      name: data.name,
+      phone: data.phone,
+      event_type: data.eventType,
+      event_date: data.eventDate,
+      event_experience: data.eventTheme || null,
+      guest_size: data.guestSize || null,
+      budget: data.budget || null,
+      additional_info: data.additionalInfo || null,
     });
-
-    if (error) throw error;
-    return true;
-  } catch (error) {
-    console.error("Booking notification email failed:", error);
+  if (error) {
+    console.error("[booking] save failed:", error.message);
     return false;
   }
+  return true;
 }
 
-const LIMITS: Record<keyof BookingFormData, number> = {
-  name: 100,
-  phone: 30,
-  eventType: 60,
-  eventDate: 20,
-  eventTheme: 80,
-  guestSize: 20,
-  budget: 30,
-  additionalInfo: 3000,
-};
-
 export async function POST(request: Request) {
+  if (rateLimited(`booking:${clientIp(request)}`, 5, 10 * 60 * 1000)) {
+    return Response.json({ error: "Too many requests. Please try again in a few minutes." }, { status: 429 });
+  }
+
   let raw: Record<string, unknown>;
   try {
     raw = await request.json();
@@ -57,26 +44,23 @@ export async function POST(request: Request) {
     return Response.json({ error: "We couldn't read your request. Please try again." }, { status: 400 });
   }
 
-  // Keep only known fields, as cleaned strings within sensible lengths.
-  const data = Object.fromEntries(
-    (Object.keys(LIMITS) as (keyof BookingFormData)[]).map((key) => [
-      key,
-      cleanText(raw?.[key], { multiline: key === "additionalInfo" }).slice(0, LIMITS[key]),
-    ]),
-  ) as unknown as BookingFormData;
+  // Honeypot: real visitors never fill this hidden field. Pretend it worked.
+  if (cleanText(raw?.website)) return Response.json({ ok: true });
 
-  if (!data.name || !data.phone || !data.eventType || !data.eventDate) {
-    return Response.json({ error: "Please fill in all required fields." }, { status: 400 });
+  const cleaned = Object.fromEntries(
+    FIELDS.map((key) => [key, cleanText(raw?.[key], { multiline: key === "additionalInfo" })]),
+  );
+  const parsed = bookingSchema.safeParse(cleaned);
+  if (!parsed.success) {
+    const fieldErrors: Record<string, string> = {};
+    for (const issue of parsed.error.issues) fieldErrors[String(issue.path[0])] ??= issue.message;
+    return Response.json({ error: Object.values(fieldErrors)[0] ?? "Please fill in all required fields.", fieldErrors }, { status: 400 });
   }
 
-  const payload = { ...data, submittedAt: new Date().toISOString() };
-
-  if (await sendNotificationEmail(payload)) {
-    return Response.json({ ok: true });
-  }
+  if (await saveBooking(parsed.data)) return Response.json({ ok: true });
 
   return Response.json(
-    { error: "Booking submission isn't configured yet. Please contact us directly via WhatsApp or phone." },
+    { error: "We couldn't send your booking request just now. Please contact us directly via WhatsApp or phone." },
     { status: 500 },
   );
 }

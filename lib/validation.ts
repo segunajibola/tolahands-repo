@@ -90,3 +90,32 @@ export const EXTENSION_FOR_TYPE: Record<string, string> = {
   "image/webp": "webp",
   "image/avif": "avif",
 };
+
+// ---------------------------------------------------------------- Bookings
+
+export const BOOKING_STATUSES = ["new", "contacted", "confirmed", "completed", "cancelled"] as const;
+
+/** Today's date as YYYY-MM-DD in Lagos time (the business's time zone). */
+export function todayInLagos(now = new Date()) {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Lagos" }).format(now);
+}
+
+export const bookingSchema = z.object({
+  name: z.string().min(2, "Please enter your name.").max(100),
+  phone: z
+    .string()
+    .max(30)
+    .refine((value) => value.replace(/\D/g, "").length >= 7, "Please enter a valid phone number."),
+  eventType: z.string().min(2, "Please choose the event type.").max(60),
+  eventDate: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Please choose the event date.")
+    .refine((value) => !Number.isNaN(Date.parse(`${value}T00:00:00Z`)), "Please choose a valid date.")
+    .refine((value) => value >= todayInLagos(), "The event date can't be in the past."),
+  eventTheme: z.string().max(80),
+  guestSize: z.string().max(20),
+  budget: z.string().max(30),
+  additionalInfo: z.string().max(3000),
+});
+
+export type BookingInput = z.infer<typeof bookingSchema>;

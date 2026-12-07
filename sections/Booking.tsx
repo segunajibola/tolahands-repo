@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { Section } from "@/components/ui/Section";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { SelectField, TextAreaField, TextField } from "@/components/ui/FormField";
-import { bookingExperienceOptions, budgetRanges, contact, eventTypes, guestSizes, pricing } from "@/lib/data";
+import { bookingExperienceOptions, budgetRanges, eventTypes, guestSizes } from "@/lib/data";
 import { waLink } from "@/lib/utils";
 import { todayInLagos } from "@/lib/validation";
 import type { BookingFormData } from "@/types";
@@ -27,7 +27,9 @@ type Status = "idle" | "submitting" | "success" | "error";
 const DEFAULT_INTRO =
   "Tell us about your event and the experience you have in mind, and we'll get back to you with a tailored plan. You can also reach us directly by phone or WhatsApp.";
 
-export function Booking({ intro = DEFAULT_INTRO }: { intro?: string }) {
+export type BookingContact = { phones: string[]; whatsappIntl: string; deposit: string };
+
+export function Booking({ intro = DEFAULT_INTRO, contact }: { intro?: string; contact: BookingContact }) {
   const [form, setForm] = useState<BookingFormData>(initialState);
   const [status, setStatus] = useState<Status>("idle");
   const [errorMessage, setErrorMessage] = useState("");
@@ -203,7 +205,7 @@ export function Booking({ intro = DEFAULT_INTRO }: { intro?: string }) {
               >
                 Chat on WhatsApp
               </Button>
-              {contact.phoneNumbers.map((number) => (
+              {contact.phones.map((number) => (
                 <Button key={number} href={`tel:${number}`} variant="outline">
                   Call {number}
                 </Button>
@@ -215,7 +217,7 @@ export function Booking({ intro = DEFAULT_INTRO }: { intro?: string }) {
                 Deposit Policy
               </p>
               <p className="mt-2 font-sans text-sm text-[color:var(--ink-muted)]">
-                {pricing.deposit} Payment links are shared via Paystack or Flutterwave once your
+                {contact.deposit} Payment links are shared via Paystack or Flutterwave once your
                 event details are confirmed.
               </p>
             </div>

@@ -1,7 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Section } from "@/components/ui/Section";
-import { getApprovedTestimonials, getPublishedGallery, getSiteContent } from "@/lib/content";
+import { getApprovedTestimonials, getPublishedGallery, getServices, getSiteContent } from "@/lib/content";
 import { bookingHref, reviewHref } from "@/lib/data";
 import { About } from "@/sections/About";
 import { Gallery } from "@/sections/Gallery";
@@ -13,17 +13,18 @@ import { Testimonials } from "@/sections/Testimonials";
 export const revalidate = 300;
 
 export default async function Home() {
-  const [content, gallery, testimonials] = await Promise.all([
+  const [content, gallery, testimonials, services] = await Promise.all([
     getSiteContent(),
     getPublishedGallery(),
     getApprovedTestimonials(),
+    getServices(),
   ]);
 
   return (
     <>
       <Hero intro={content["home.intro"]} />
       <About story={content["about.story"]} storyMore={content["about.story_more"]} teaser />
-      <Services intro={content["services.intro"]} teaser />
+      <Services intro={content["services.intro"]} services={services} teaser />
       <Gallery data={gallery} />
       <Testimonials testimonials={testimonials} />
       <Section>

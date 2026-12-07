@@ -6,7 +6,8 @@
 import "server-only";
 import { BUCKETS, storageUrl } from "@/lib/storage";
 import { createClient } from "@/lib/supabase/server";
-import type { BookingRow, BookingStatus, ReviewRow, ReviewStatus } from "@/types/database";
+import { settingsFromRows, type BusinessSettings } from "@/lib/business-settings";
+import type { BookingRow, BookingStatus, ReviewRow, ReviewStatus, ServiceRow } from "@/types/database";
 
 export type AdminReview = ReviewRow & { photoUrl: string | null };
 
@@ -150,5 +151,39 @@ export async function getRecentBookings(limit = 5): Promise<BookingRow[]> {
   const supabase = await createClient();
   const { data, error } = await supabase.from("bookings").select("*").order("created_at", { ascending: false }).limit(limit);
   if (error) throw new Error(`Couldn't load bookings: ${error.message}`);
+  return data;
+}
+
+// ---------------------------------------------------------------- Services & settings
+
+export async function getAdminServices(): Promise<ServiceRow[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("services").select("*").order("sort_order").order("created_at");
+  if (error) throw new Error(`Couldn't load services: ${error.message}`);
+  return data;
+}
+
+export async function getAdminSettings(): Promise<BusinessSettings> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("site_content").select("key, value");
+  if (error) throw new Error(`Couldn't load settings: ${error.message}`);
+  return settingsFromRows(data);
+}
+
+// ---------------------------------------------------------------- Calendar
+
+/** Bookings whose event date falls between two YYYY-MM-DD dates (inclusive). */
+export async function getBookingsBetween(start: string, end: string, statuses: BookingStatus[]): Promise<BookingRow[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("bookings")
+    .select("*")
+    .gte("event_date", start)
+    .lte("event_date", end)
+    .in("status", statuses)
+    .order("event_date", { ascending: true })
+    .order("created_at", { ascending: true })
+    .limit(1000);
+  if (error) throw new Error(`Couldn't load the calendar: ${error.message}`);
   return data;
 }

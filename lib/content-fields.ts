@@ -1,4 +1,4 @@
-import { business, pricing, servicesIntro } from "@/lib/data";
+import { business, servicesIntro } from "@/lib/data";
 
 /**
  * Site text the admin can edit under Admin → Content. Each page reads the
@@ -28,12 +28,6 @@ export const CONTENT_FIELDS = [
     label: "Services introduction",
     help: "Shown under the Services heading.",
     defaultValue: servicesIntro,
-  },
-  {
-    key: "services.pricing_note",
-    label: "Pricing note",
-    help: "Shown in the “Packages begin from” panel.",
-    defaultValue: pricing.note,
   },
   {
     key: "booking.intro",

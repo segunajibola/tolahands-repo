@@ -94,6 +94,13 @@ async function writeDenied(client: SupabaseClient, label: string) {
   const bookingUpdate = await client.from("bookings").update({ status: "confirmed" }).neq("id", "00000000-0000-0000-0000-000000000000").select("id");
   check(`${label}: cannot change bookings`, Boolean(bookingUpdate.error) || bookingUpdate.data?.length === 0, bookingUpdate.data?.length);
 
+  const serviceInsert = await client.from("services").insert({ title: tag });
+  check(`${label}: cannot add services`, Boolean(serviceInsert.error), serviceInsert.error?.message ?? "insert succeeded");
+  const serviceUpdate = await client.from("services").update({ price_from: "₦1" }).neq("id", "00000000-0000-0000-0000-000000000000").select("id");
+  check(`${label}: cannot change services or prices`, Boolean(serviceUpdate.error) || serviceUpdate.data?.length === 0, serviceUpdate.data?.length);
+  const phoneEdit = await client.from("site_content").upsert({ key: "contact.phones", value: "09000000000" });
+  check(`${label}: cannot change contact numbers`, Boolean(phoneEdit.error), phoneEdit.error?.message ?? "upsert succeeded");
+
   const makeAdmin = await client.from("admins").insert({ user_id: "00000000-0000-0000-0000-000000000000" });
   check(`${label}: cannot add admins`, Boolean(makeAdmin.error), makeAdmin.error?.message ?? "insert succeeded");
 
@@ -189,6 +196,15 @@ try {
   const confirm = await admin.from("bookings").update({ status: "confirmed", admin_notes: "Deposit paid" }).eq("id", seededBooking.id).select("status").single();
   check("can update a booking status and notes", confirm.data?.status === "confirmed", confirm.error?.message);
 
+  const newService = await admin.from("services").insert({ title: tag, price_from: "₦1,000,000", is_active: false }).select("id").single();
+  check("can add a service", !newService.error, newService.error?.message);
+  const hiddenService = await anon.from("services").select("id").eq("title", tag);
+  check("hidden services are not shown to visitors", hiddenService.data?.length === 0);
+  const showService = await admin.from("services").update({ is_active: true }).eq("title", tag).select("id");
+  check("can show a service", showService.data?.length === 1, showService.error?.message);
+  const visibleService = await anon.from("services").select("price_from").eq("title", tag);
+  check("visible service and its price reach visitors", visibleService.data?.[0]?.price_from === "₦1,000,000");
+
   const adminPath = `2026/${randomUUID()}.png`;
   const adminUpload = await admin.storage.from("gallery").upload(adminPath, PNG, { contentType: "image/png" });
   check("can upload to the gallery bucket", !adminUpload.error, adminUpload.error?.message);
@@ -266,6 +282,7 @@ Booking API (${baseUrl}/api/booking)`);
   await service.from("reviews").delete().like("full_name", "SECTEST%");
   await service.from("gallery_images").delete().like("title", "SECTEST%");
   await service.from("bookings").delete().like("name", "SECTEST%");
+  await service.from("services").delete().like("title", "SECTEST%");
   for (const { bucket, path } of cleanupFiles) await service.storage.from(bucket).remove([path]);
   for (const id of cleanupUsers) await service.auth.admin.deleteUser(id);
 }

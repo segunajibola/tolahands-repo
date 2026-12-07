@@ -8,12 +8,13 @@
 import "server-only";
 import { cache } from "react";
 import { defaultContent, isContentKey, type SiteContent } from "@/lib/content-fields";
-import { galleryImages, testimonials as builtInTestimonials } from "@/lib/data";
+import { settingsFromRows, type BusinessSettings } from "@/lib/business-settings";
+import { galleryImages, services as builtInServices, testimonials as builtInTestimonials } from "@/lib/data";
 import { publicEnv } from "@/lib/env";
 import { imagePlaceholders } from "@/lib/image-placeholders";
 import { BUCKETS, storageUrl } from "@/lib/storage";
 import { createPublicClient } from "@/lib/supabase/public";
-import type { GalleryItem, Testimonial } from "@/types";
+import type { GalleryItem, Service, Testimonial } from "@/types";
 
 /** Public pages re-check the database at most this often (seconds); admin changes refresh them immediately. */
 export const PUBLIC_REVALIDATE_SECONDS = 300;
@@ -117,4 +118,34 @@ export const getPublishedGallery = cache(async (): Promise<GalleryData> => {
 
   const categories = [...new Set(images.map((image) => image.category).filter((c): c is string => Boolean(c)))];
   return { images, categories };
+});
+
+/** Contact details and package prices (Admin → Contact Details / Services & Pricing). */
+export const getBusinessSettings = cache(async (): Promise<BusinessSettings> => {
+  if (!publicEnv.hasSupabase) return settingsFromRows([]);
+  const { data, error } = await createPublicClient()
+    .from("site_content")
+    .select("key, value")
+    .or("key.like.contact.%,key.like.pricing.%,key.eq.services.pricing_note");
+  if (error) {
+    console.error("[content] settings read failed:", error.message);
+    return settingsFromRows([]);
+  }
+  return settingsFromRows(data);
+});
+
+/** Visible services in the admin's chosen order. */
+export const getServices = cache(async (): Promise<Service[]> => {
+  if (!publicEnv.hasSupabase) return builtInServices;
+  const { data, error } = await createPublicClient()
+    .from("services")
+    .select("id, title, description, price_from")
+    .eq("is_active", true)
+    .order("sort_order", { ascending: true })
+    .order("created_at", { ascending: true });
+  if (error) {
+    console.error("[content] services read failed:", error.message);
+    return builtInServices;
+  }
+  return data.map((row) => ({ id: row.id, title: row.title, description: row.description, priceFrom: row.price_from }));
 });

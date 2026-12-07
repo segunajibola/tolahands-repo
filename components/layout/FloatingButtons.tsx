@@ -1,13 +1,12 @@
 import { Phone } from "lucide-react";
-import { contact } from "@/lib/data";
 import { waLink } from "@/lib/utils";
 import { WhatsAppIcon } from "@/components/icons/WhatsAppIcon";
 
-export function FloatingButtons() {
+export function FloatingButtons({ phone, whatsappIntl }: { phone?: string; whatsappIntl: string }) {
   return (
     <div className="fixed bottom-6 right-6 z-30 flex flex-col gap-3">
       <a
-        href={waLink(contact.whatsappIntl, "Hello TolaHands Events, I'd like to enquire about booking.")}
+        href={waLink(whatsappIntl, "Hello TolaHands Events, I'd like to enquire about booking.")}
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Chat on WhatsApp"
@@ -15,13 +14,15 @@ export function FloatingButtons() {
       >
         <WhatsAppIcon size={24} />
       </a>
-      <a
-        href={`tel:${contact.phoneNumbers[0]}`}
-        aria-label="Call us"
-        className="flex h-14 w-14 items-center justify-center rounded-full bg-[color:var(--purple)] p-3.5 text-white shadow-lg shadow-black/20 transition-transform hover:scale-105"
-      >
-        <Phone size={22} />
-      </a>
+      {phone && (
+        <a
+          href={`tel:${phone}`}
+          aria-label="Call us"
+          className="flex h-14 w-14 items-center justify-center rounded-full bg-[color:var(--purple)] p-3.5 text-white shadow-lg shadow-black/20 transition-transform hover:scale-105"
+        >
+          <Phone size={22} />
+        </a>
+      )}
     </div>
   );
 }

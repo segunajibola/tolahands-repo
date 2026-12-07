@@ -41,9 +41,12 @@ Sign in at `/admin/login`.
 
 - **Overview**: booking, review and gallery counts, latest booking requests and reviews, and the shareable review link (copy or share on WhatsApp).
 - **Bookings**: requests from the Contact page form. Filter by status (new, contacted, confirmed, completed, cancelled), call or WhatsApp the customer in one tap, change status, keep private team notes, delete.
+- **Calendar**: month view of booking requests on their event dates (colour-coded by status, cancelled ones left out), with an agenda list for phones and a "Confirmed only" filter. Each event opens its booking.
 - **Reviews**: filter by pending / approved / rejected, read, approve, reject, edit, delete.
 - **Gallery**: edit titles, captions and event categories; publish or hide; reorder; delete (also removes the stored file).
 - **Upload Images**: several photos at once, resized in the browser and stored permanently in Supabase Storage.
+- **Services & Pricing**: add, edit, reorder, hide or delete services (each with an optional "from" price), and edit the starting price, pricing note and deposit policy.
+- **Contact Details**: phone numbers (up to 5), WhatsApp number, email, address and opening hours, updated everywhere on the site.
 - **Content**: edit key text on the site.
 - **Account**: change your password (checks the current one first, then signs out any other devices).
 
@@ -51,7 +54,7 @@ Security: every admin page and action checks the signed-in user on the server (`
 
 ## Content
 
-Business details, services, team, contact numbers and the built-in fallback content live in [lib/data.ts](lib/data.ts). Text editable from the admin is listed in [lib/content-fields.ts](lib/content-fields.ts). The hero and About photos are `public/images/event-01.jpg` and `event-02.jpg`; the hero video is `public/videos/hero.mp4`.
+Services, prices and contact details are edited from the admin. [lib/data.ts](lib/data.ts) holds their original values (used until something is saved), plus business details, the team and other fallback content. Text editable from the admin is listed in [lib/content-fields.ts](lib/content-fields.ts). The hero and About photos are `public/images/event-01.jpg` and `event-02.jpg`; the hero video is `public/videos/hero.mp4`.
 
 ## Deploy on Vercel
 

@@ -119,3 +119,34 @@ export const bookingSchema = z.object({
 });
 
 export type BookingInput = z.infer<typeof bookingSchema>;
+
+// ---------------------------------------------------------------- Services, prices, contact
+
+export const serviceSchema = z.object({
+  title: z.string().min(2, "Enter a service name.").max(80, "Keep the name under 80 characters."),
+  description: z.string().max(300, "Keep the description under 300 characters."),
+  priceFrom: z.string().max(40, "Keep the price under 40 characters."),
+  isActive: z.boolean(),
+});
+
+/** A phone number people can call: 10–15 digits, optional leading +, spaces or dashes allowed. */
+export function isValidPhone(value: string) {
+  return /^\+?[\d\s()-]+$/.test(value) && value.replace(/\D/g, "").length >= 10 && value.replace(/\D/g, "").length <= 15;
+}
+
+export const contactSchema = z.object({
+  phones: z
+    .array(z.string().refine(isValidPhone, "Enter a valid phone number, e.g. 08128530694."))
+    .min(1, "Add at least one phone number.")
+    .max(5, "You can list up to 5 phone numbers."),
+  whatsapp: z.string().refine(isValidPhone, "Enter a valid WhatsApp number, e.g. 08128530694."),
+  email: z.email("Enter a valid email address.").max(120),
+  address: z.string().min(5, "Enter the address.").max(200, "Keep the address under 200 characters."),
+  hours: z.string().min(3, "Enter your opening hours.").max(120, "Keep this under 120 characters."),
+});
+
+export const pricingSchema = z.object({
+  startingFrom: z.string().min(1, "Enter the starting price, e.g. ₦500,000.").max(40),
+  pricingNote: z.string().min(10, "Write a short pricing note.").max(1500),
+  deposit: z.string().min(10, "Describe the deposit policy.").max(500),
+});

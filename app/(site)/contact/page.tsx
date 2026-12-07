@@ -1,19 +1,22 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { getSiteContent } from "@/lib/content";
+import { getBusinessSettings, getSiteContent } from "@/lib/content";
 import { contact } from "@/lib/data";
 import { Booking } from "@/sections/Booking";
 import { Contact } from "@/sections/Contact";
 
 export const revalidate = 300;
 
-export const metadata: Metadata = {
-  title: "Contact & Booking",
-  description: `Book TolaHands Events or reach us in ${contact.location}: ${contact.phoneNumbers.join(", ")}.`,
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getBusinessSettings();
+  return {
+    title: "Contact & Booking",
+    description: `Book TolaHands Events or reach us in ${contact.location}: ${settings.phones.join(", ")}.`,
+  };
+}
 
 export default async function ContactPage() {
-  const content = await getSiteContent();
+  const [content, settings] = await Promise.all([getSiteContent(), getBusinessSettings()]);
   return (
     <>
       <PageHeader
@@ -21,8 +24,11 @@ export default async function ContactPage() {
         title="Contact & Bookings"
         description="Call, WhatsApp or send us your event details below. We'd love to hear what you're planning."
       />
-      <Booking intro={content["booking.intro"]} />
-      <Contact />
+      <Booking
+        intro={content["booking.intro"]}
+        contact={{ phones: settings.phones, whatsappIntl: settings.whatsappIntl, deposit: settings.deposit }}
+      />
+      <Contact settings={settings} />
     </>
   );
 }

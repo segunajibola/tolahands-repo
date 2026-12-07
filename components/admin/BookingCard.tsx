@@ -64,7 +64,7 @@ export function BookingCard({ booking }: { booking: BookingRow }) {
   ].filter((pair): pair is [string, string] => Boolean(pair[1]));
 
   return (
-    <article className={cn("rounded-2xl border bg-white p-5", booking.status === "new" ? "border-amber-200" : "border-[color:var(--border-soft)]", pending && "opacity-70")}>
+    <article id={`booking-${booking.id}`} className={cn("scroll-mt-6 rounded-2xl border bg-white p-5", booking.status === "new" ? "border-amber-200" : "border-[color:var(--border-soft)]", pending && "opacity-70")}>
       <header className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <h2 className="font-serif text-xl text-[color:var(--purple-deep)]">{booking.name}</h2>
         <BookingStatusBadge status={booking.status} />

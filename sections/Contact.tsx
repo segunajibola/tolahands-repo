@@ -4,9 +4,10 @@ import { Section } from "@/components/ui/Section";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { TikTokIcon } from "@/components/icons/TikTokIcon";
 import { SocialLinks } from "@/components/layout/SocialLinks";
-import { contact, mapEmbedSrc, socials } from "@/lib/data";
+import { mapEmbedSrc, type BusinessSettings } from "@/lib/business-settings";
+import { socials } from "@/lib/data";
 
-export function Contact() {
+export function Contact({ settings }: { settings: BusinessSettings }) {
   return (
     <Section id="contact" className="bg-[color:var(--purple-soft)]/30">
       <SectionHeading eyebrow="Get In Touch" title="Visit or Reach Us" />
@@ -18,7 +19,7 @@ export function Contact() {
               <MapPin className="mt-1 shrink-0 text-[color:var(--purple)]" size={20} />
               <div>
                 <p className="font-serif text-lg text-[color:var(--purple-deep)]">Location</p>
-                <p className="font-sans text-sm text-[color:var(--ink-muted)]">{contact.address}</p>
+                <p className="font-sans text-sm text-[color:var(--ink-muted)]">{settings.address}</p>
               </div>
             </div>
 
@@ -26,7 +27,7 @@ export function Contact() {
               <Phone className="mt-1 shrink-0 text-[color:var(--purple)]" size={20} />
               <div>
                 <p className="font-serif text-lg text-[color:var(--purple-deep)]">Phone</p>
-                {contact.phoneNumbers.map((number) => (
+                {settings.phones.map((number) => (
                   <a
                     key={number}
                     href={`tel:${number}`}
@@ -43,10 +44,10 @@ export function Contact() {
               <div>
                 <p className="font-serif text-lg text-[color:var(--purple-deep)]">Email</p>
                 <a
-                  href={`mailto:${contact.email}`}
+                  href={`mailto:${settings.email}`}
                   className="font-sans text-sm text-[color:var(--ink-muted)] hover:text-[color:var(--purple)]"
                 >
-                  {contact.email}
+                  {settings.email}
                 </a>
               </div>
             </div>
@@ -55,7 +56,7 @@ export function Contact() {
               <Clock className="mt-1 shrink-0 text-[color:var(--purple)]" size={20} />
               <div>
                 <p className="font-serif text-lg text-[color:var(--purple-deep)]">Opening Hours</p>
-                <p className="font-sans text-sm text-[color:var(--ink-muted)]">{contact.openingHours}</p>
+                <p className="font-sans text-sm text-[color:var(--ink-muted)]">{settings.hours}</p>
               </div>
             </div>
 
@@ -71,7 +72,7 @@ export function Contact() {
                 >
                   TikTok {socials.tiktok.handle}
                 </a>
-                <SocialLinks className="mt-3" />
+                <SocialLinks className="mt-3" whatsappIntl={settings.whatsappIntl} />
               </div>
             </div>
           </div>
@@ -80,7 +81,7 @@ export function Contact() {
         <Reveal delay={0.15}>
           <div className="h-80 overflow-hidden rounded-3xl border border-[color:var(--border-soft)] lg:h-full">
             <iframe
-              src={mapEmbedSrc}
+              src={mapEmbedSrc(settings.address)}
               title="TolaHands Events location"
               className="h-full w-full"
               loading="lazy"

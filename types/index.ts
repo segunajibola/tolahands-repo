@@ -36,8 +36,11 @@ export interface BookingFormData {
 }
 
 export interface Service {
+  id?: string;
   title: string;
-  description?: string;
+  description?: string | null;
+  /** Optional starting price shown on the service card, e.g. "₦750,000". */
+  priceFrom?: string | null;
 }
 
 export interface TeamMember {

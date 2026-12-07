@@ -3,9 +3,10 @@ import { Mail, MapPin, MessageSquareHeart, Phone } from "lucide-react";
 import { Logo } from "@/components/layout/Logo";
 import { SocialLinks } from "@/components/layout/SocialLinks";
 import { Container } from "@/components/ui/Container";
-import { bookingHref, business, contact, navLinks, reviewHref, socials } from "@/lib/data";
+import type { BusinessSettings } from "@/lib/business-settings";
+import { bookingHref, business, navLinks, reviewHref, socials } from "@/lib/data";
 
-export function Footer() {
+export function Footer({ settings }: { settings: BusinessSettings }) {
   return (
     <footer className="bg-[color:var(--purple-deep)] pt-16 pb-28 text-white/85 sm:pb-8">
       <Container className="grid gap-12 sm:grid-cols-2 lg:grid-cols-4">
@@ -14,7 +15,7 @@ export function Footer() {
           <p className="font-sans text-sm leading-relaxed text-white/70">
             {business.description}
           </p>
-          <SocialLinks light />
+          <SocialLinks light whatsappIntl={settings.whatsappIntl} />
           <a
             href={socials.tiktok.url}
             target="_blank"
@@ -46,7 +47,7 @@ export function Footer() {
           <div className="flex items-start gap-2 font-sans text-sm text-white/70">
             <Phone size={16} className="mt-0.5 shrink-0" />
             <div className="flex flex-col gap-1">
-              {contact.phoneNumbers.map((number) => (
+              {settings.phones.map((number) => (
                 <a key={number} href={`tel:${number}`} className="transition-colors hover:text-white">
                   {number}
                 </a>
@@ -54,21 +55,21 @@ export function Footer() {
             </div>
           </div>
           <a
-            href={`mailto:${contact.email}`}
+            href={`mailto:${settings.email}`}
             className="flex items-start gap-2 break-all font-sans text-sm text-white/70 transition-colors hover:text-white"
           >
             <Mail size={16} className="mt-0.5 shrink-0" />
-            {contact.email}
+            {settings.email}
           </a>
           <span className="flex items-start gap-2 font-sans text-sm text-white/70">
             <MapPin size={16} className="mt-0.5 shrink-0" />
-            {contact.address}
+            {settings.address}
           </span>
         </div>
 
         <div className="flex flex-col gap-3">
           <h3 className="font-serif text-lg text-white">Hours</h3>
-          <p className="font-sans text-sm text-white/70">{contact.openingHours}</p>
+          <p className="font-sans text-sm text-white/70">{settings.hours}</p>
 
           <h3 className="mt-4 font-serif text-lg text-white">Celebrated with us?</h3>
           <Link

@@ -79,6 +79,17 @@ export type BookingRow = {
   updated_at: string;
 };
 
+export type ServiceRow = {
+  id: string;
+  title: string;
+  description: string | null;
+  price_from: string | null;
+  sort_order: number;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+};
+
 export type AdminRow = {
   user_id: string;
   created_at: string;
@@ -105,6 +116,7 @@ export type Database = {
       event_categories: Table<EventCategoryRow, "name">;
       site_content: Table<SiteContentRow, "key" | "value">;
       bookings: Table<BookingRow, "name" | "phone" | "event_type" | "event_date">;
+      services: Table<ServiceRow, "title">;
     };
     Views: { [_ in never]: never };
     Functions: {

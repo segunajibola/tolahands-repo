@@ -1,10 +1,18 @@
 import { TikTokIcon } from "@/components/icons/TikTokIcon";
 import { WhatsAppIcon } from "@/components/icons/WhatsAppIcon";
-import { contact, socials } from "@/lib/data";
+import { socials } from "@/lib/data";
 import { cn, waLink } from "@/lib/utils";
 
 /** TikTok and WhatsApp links, used in the footer and on the Contact page. */
-export function SocialLinks({ light = false, className }: { light?: boolean; className?: string }) {
+export function SocialLinks({
+  whatsappIntl,
+  light = false,
+  className,
+}: {
+  whatsappIntl: string;
+  light?: boolean;
+  className?: string;
+}) {
   const itemClass = cn(
     "flex h-10 w-10 items-center justify-center rounded-full border transition-colors",
     light
@@ -23,7 +31,7 @@ export function SocialLinks({ light = false, className }: { light?: boolean; cla
         <TikTokIcon size={18} />
       </a>
       <a
-        href={waLink(contact.whatsappIntl, "Hello TolaHands Events, I'd like to enquire about booking.")}
+        href={waLink(whatsappIntl, "Hello TolaHands Events, I'd like to enquire about booking.")}
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Chat with TolaHands on WhatsApp"

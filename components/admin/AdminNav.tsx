@@ -2,15 +2,18 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarHeart, FileText, Images, KeyRound, LayoutDashboard, MessageSquareQuote, Upload } from "lucide-react";
+import { CalendarDays, CalendarHeart, FileText, Images, KeyRound, LayoutDashboard, MessageSquareQuote, Phone, Tag, Upload } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const items = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard },
   { href: "/admin/bookings", label: "Bookings", icon: CalendarHeart },
+  { href: "/admin/calendar", label: "Calendar", icon: CalendarDays },
   { href: "/admin/reviews", label: "Reviews", icon: MessageSquareQuote },
   { href: "/admin/gallery", label: "Gallery", icon: Images },
   { href: "/admin/upload", label: "Upload Images", icon: Upload },
+  { href: "/admin/services", label: "Services & Pricing", icon: Tag },
+  { href: "/admin/contact", label: "Contact Details", icon: Phone },
   { href: "/admin/content", label: "Content", icon: FileText },
   { href: "/admin/account", label: "Account", icon: KeyRound },
 ];

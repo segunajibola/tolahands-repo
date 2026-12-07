@@ -45,6 +45,7 @@ Sign in at `/admin/login`.
 - **Gallery**: edit titles, captions and event categories; publish or hide; reorder; delete (also removes the stored file).
 - **Upload Images**: several photos at once, resized in the browser and stored permanently in Supabase Storage.
 - **Content**: edit key text on the site.
+- **Account**: change your password (checks the current one first, then signs out any other devices).
 
 Security: every admin page and action checks the signed-in user on the server (`requireAdmin()` in [lib/auth.ts](lib/auth.ts)), and Postgres Row Level Security plus storage policies refuse writes from anyone not listed in `public.admins`. Customer reviews go through [app/api/reviews/route.ts](app/api/reviews/route.ts), which validates them and always saves them as `pending`. Booking requests go through [app/api/booking/route.ts](app/api/booking/route.ts); only admins can read them.
 

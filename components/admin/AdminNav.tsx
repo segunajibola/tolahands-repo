@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarHeart, FileText, Images, LayoutDashboard, MessageSquareQuote, Upload } from "lucide-react";
+import { CalendarHeart, FileText, Images, KeyRound, LayoutDashboard, MessageSquareQuote, Upload } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const items = [
@@ -12,6 +12,7 @@ const items = [
   { href: "/admin/gallery", label: "Gallery", icon: Images },
   { href: "/admin/upload", label: "Upload Images", icon: Upload },
   { href: "/admin/content", label: "Content", icon: FileText },
+  { href: "/admin/account", label: "Account", icon: KeyRound },
 ];
 
 export function AdminNav() {

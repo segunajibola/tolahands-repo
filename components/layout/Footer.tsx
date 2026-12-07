@@ -82,10 +82,13 @@ export function Footer({ settings }: { settings: BusinessSettings }) {
         </div>
       </Container>
 
-      <Container className="mt-12 border-t border-white/15 pt-6">
+      <Container className="mt-12 flex flex-col gap-2 border-t border-white/15 pt-6 sm:flex-row sm:items-center sm:justify-between">
         <p className="max-w-[calc(100%-4.5rem)] font-sans text-xs text-white/50 sm:max-w-none">
           © {new Date().getFullYear()} {business.name}. All rights reserved. Est. {business.yearEstablished}.
         </p>
+        <Link href="/privacy" className="font-sans text-xs text-white/60 transition-colors hover:text-white">
+          Privacy Policy
+        </Link>
       </Container>
     </footer>
   );

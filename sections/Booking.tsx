@@ -179,7 +179,11 @@ export function Booking({ intro = DEFAULT_INTRO, contact }: { intro?: string; co
                 className="mt-0.5 h-4 w-4 shrink-0 accent-[color:var(--purple)]"
               />
               <span>
-                Send me occasional offers and seasonal packages on WhatsApp. You can reply STOP at any time.
+                Send me occasional offers and seasonal packages on WhatsApp. You can reply STOP at any time. See our{" "}
+                <a href="/privacy" target="_blank" className="text-[color:var(--purple)] underline">
+                  privacy policy
+                </a>
+                .
               </span>
             </label>
 
